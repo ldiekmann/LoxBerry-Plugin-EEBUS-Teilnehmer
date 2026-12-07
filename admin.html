@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EEBUS-Teilnehmer</title>
+<style>
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  --bg: #f3f4f2;
+  --text: #232a25;
+  --muted: #4e5a51;
+  --border: #a4ada1;
+  --green: #466f20;
+  --green-hover: #345816;
+  --sage: #f1f5e8;
+  --lavender: #eeeef9;
+  --lavender-line: #b7b9cc;
+  --white: #fff;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+a { color: #355d18; }
+:where(a, button, input, select, summary):focus-visible {
+  outline: 3px solid #235c98;
+  outline-offset: 3px;
+}
+.shell { width: min(100% - 2rem, 76rem); margin-inline: auto; }
+.topbar { background: var(--white); border-bottom: 1px solid var(--border); }
+.nav, .tools, .actions, .title-row, .device {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+.nav { justify-content: flex-end; padding-block: .55rem; }
+.tools a { padding: .35rem .45rem; text-decoration: none; font-weight: 600; }
+.tools a:hover { text-decoration: underline; }
+.actions { align-items: stretch; }
+main { padding-block: 1.5rem 2rem; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 .65rem; }
+h1 { margin: 0; font-size: clamp(1.45rem, 4vw, 2rem); }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+p { margin: .45rem 0 .85rem; }
+.intro {
+  background: var(--sage);
+  border: 1px solid var(--border);
+  border-radius: .55rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  margin-bottom: 1rem;
+}
+.title-row { gap: .9rem; }
+.title-row img { flex: 0 0 56px; width: 56px; height: 56px; }
+.title-row p { margin: .2rem 0 0; color: var(--muted); }
+.intro .actions { margin-top: 1rem; }
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.65rem;
+  padding: .45rem .8rem;
+  border: 1px solid #9fa99c;
+  border-radius: .35rem;
+  background: #fdfefd;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: #e8eee6; }
+.button.primary { background: var(--green); color: var(--white); border-color: var(--green); }
+.button.primary:hover { background: var(--green-hover); }
+.overview { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1rem; }
+.panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--white);
+  margin-bottom: 1rem;
+}
+.overview > .panel { background: var(--lavender); border-color: var(--lavender-line); }
+.grid, .settings { display: grid; gap: .8rem; }
+.grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.settings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.settings > :first-child { grid-column: 1 / -1; }
+.inset {
+  min-width: 0;
+  border: 1px solid var(--lavender-line);
+  border-radius: .35rem;
+  background: #fbfbfd;
+  padding: .8rem;
+}
+fieldset.inset { margin: 0; background: #f8faf6; border-color: var(--border); }
+legend { padding-inline: .35rem; font-weight: 700; }
+.status-list, .reading dl { margin: 0; }
+.status-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem .9rem; }
+.status-list .full { grid-column: 1 / -1; }
+.status-list dt, .reading dt { font-weight: 650; color: var(--muted); font-size: .86rem; }
+dd { margin: .1rem 0 0; }
+.status-list dd { overflow-wrap: anywhere; }
+.bubble {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-weight: 650;
+}
+.bubble::before {
+  content: "";
+  width: .66rem;
+  height: .66rem;
+  border-radius: 50%;
+  background: #68726a;
+}
+.bubble.online::before { background: #408321; }
+.readings { margin-top: .8rem; }
+.reading .value { display: block; font-size: clamp(1.12rem, 2.75vw, 1.55rem); font-weight: 750; margin: .1rem 0 .45rem; }
+.reading dd + dt { margin-top: .4rem; }
+.hint { color: var(--muted); font-size: .91rem; }
+.device { justify-content: space-between; align-items: start; padding: .6rem 0; border-top: 1px solid var(--lavender-line); }
+.device > div { min-width: 0; }
+.peer-list { margin-top: 1rem; }
+label { display: block; font-weight: 600; }
+input:not([type=checkbox]), select {
+  display: block;
+  width: 100%;
+  min-height: 2.65rem;
+  margin-top: .25rem;
+  padding: .45rem .55rem;
+  color: var(--text);
+  background: var(--white);
+  border: 1px solid #869586;
+  border-radius: .35rem;
+  font: inherit;
+}
+input[type=checkbox] { accent-color: var(--green); width: 1.05rem; height: 1.05rem; }
+.check { display: flex; align-items: center; gap: .4rem; }
+.stack { margin-top: .7rem; }
+.feedback { background: #fff4d8; border: 1px solid #b68b34; padding: .65rem .8rem; border-radius: .35rem; }
+summary { cursor: pointer; font-weight: 700; }
+code, pre { overflow-wrap: anywhere; }
+pre { margin-bottom: 0; white-space: pre-wrap; font-size: .87rem; }
+footer { color: var(--muted); }
+@media (max-width: 48rem) {
+  .overview, .settings { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .settings { gap: .8rem; }
+}
+@media (max-width: 25rem) {
+  .shell { width: min(100% - 1.2rem, 76rem); }
+  .status-list { grid-template-columns: minmax(0,1fr); }
+  .intro .actions .button { flex: 1 1 100%; }
+}
+</style>
+<script src="./status.js" defer></script>
+</head>
+<body>
+<nav class="topbar" aria-label="Plugin-Navigation">
+  <div class="shell nav">
+    <div class="tools"><a href="#kopplung">Kopplung</a><a href="#ems">EMS-Rückmeldungen</a><a href="#einstellungen">Einstellungen</a><a href="#protokoll">Protokoll</a></div>
+  </div>
+</nav>
+<main class="shell">
+<header class="intro">
+  <div class="title-row">
+    <img src="./bridge-icon.png" width="56" height="56" alt="EEBUS zu MQTT">
+    <div><h1>EEBUS-Teilnehmer</h1><p>Empfangene EEBUS-Limits für Bezug und Einspeisung per MQTT ausgeben.</p></div>
+  </div>
+  <div class="actions">
+    <button class="button primary" type="submit" form="settings-form" name="action" value="save">Konfiguration speichern</button>
+    <button class="button" type="button" id="status-refresh">Status aktualisieren</button>
+  </div>
+  <p class="hint">Letzte erfolgreiche Aktualisierung <time id="status-updated" datetime="{{.S.Sampled.Format "2006-01-02T15:04:05Z07:00"}}">{{.S.Sampled.Local.Format "02.01.2006 15:04:05 MST"}}</time></p>
+  <p id="status-error" class="feedback" role="status" hidden></p>
+  <noscript><p class="hint">Für die Statusaktualisierung ist JavaScript erforderlich.</p></noscript>
+</header>
+{{if .Message}}<p class="feedback" role="status">{{.Message}}</p>{{end}}
+<div data-status="config-health">{{template "config-health" .}}</div>
+<div class="overview">
+<section class="panel" aria-labelledby="status-title">
+  <h2 id="status-title">Status</h2>
+  <div data-status="status">{{template "status" .}}</div>
+</section>
+<section class="panel" id="kopplung" aria-labelledby="pair-title">
+  <h2 id="pair-title">Kopplung</h2>
+  <p data-status="paired-peer">{{template "paired-peer" .}}</p>
+  <p class="hint">Vergleiche die SKI mit der Anzeige am Gerät. Gib dort auch die eigene SKI des Plugins frei.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <label>SKI der Gegenstelle<input name="peer" required spellcheck="false" maxlength="70" autocomplete="off"></label>
+    <div class="actions stack">
+      <button class="button primary" name="action" value="pair">SKI freigeben</button>
+      <span data-status="unpair">{{template "unpair" .}}</span>
+    </div>
+  </form>
+  <div class="peer-list">
+    <h3>Erkannte SHIP-Dienste</h3>
+    <div data-status="discovery">{{template "discovery" .}}</div>
+  </div>
+</section>
+</div>
+<section class="panel" id="ems" aria-labelledby="ems-title">
+  <h2 id="ems-title">EMS-Rückmeldungen</h2>
+  <div data-status="ems">{{template "ems" .}}</div>
+</section>
+<section class="panel" id="einstellungen" aria-labelledby="settings-title">
+  <h2 id="settings-title">Einstellungen</h2>
+  <form method="post" id="settings-form">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="settings">
+      <fieldset class="inset">
+        <legend>EEBUS-Netzwerkschnittstelle</legend>
+        <label class="check"><input name="enabled" type="checkbox" value="1" {{if .C.Enabled}}checked{{end}}> EEBUS aktivieren</label>
+        <p class="hint">Wähle die vorhandene Schnittstelle für das EEBUS-Netz. Die Geräteerkennung (mDNS) läuft über diese Schnittstelle. Der SHIP-Dienst lauscht systemweit auf diesem TCP-Port.</p>
+        <div class="grid">
+          <label>Netzwerkschnittstelle<select name="interface"><option value="">Bitte auswählen</option>
+            {{if .MissingInterface}}<option selected value="{{.C.Interface}}">{{.C.Interface}} · derzeit nicht vorhanden</option>{{end}}
+            {{range .Interfaces}}<option value="{{.Name}}" {{if eq .Name $.C.Interface}}selected{{end}}>{{.Name}} · {{.Info}}</option>{{end}}
+          </select></label>
+          <label>SHIP-TCP-Port<input type="number" name="ship_port" min="1024" max="65535" required value="{{.C.ShipPort}}"></label>
+        </div>
+      </fieldset>
+      <fieldset class="inset">
+        <legend>Grenzwerte</legend>
+        <div class="grid">
+          <label>Nennleistung Bezug (W)<input name="nominal_lpc" type="number" min="1" required value="{{.C.NominalLPC}}"></label>
+          <label>Nennleistung Einspeisung (W)<input name="nominal_lpp" type="number" min="1" required value="{{.C.NominalLPP}}"></label>
+          <label>Heartbeat-Timeout (s)<input name="heartbeat" type="number" min="10" max="3600" required value="{{.C.HeartbeatSeconds}}"></label>
+          <label>Maximale Limitgültigkeit (s)<input name="max_age" type="number" min="10" max="86400" required value="{{.C.MaxLimitSeconds}}"></label>
+          <label>Ersatzwert Bezug (W)<input name="fallback_lpc" type="number" min="-1" required value="{{.C.FallbackLPC}}"></label>
+          <label>Ersatzwert Einspeisung (W)<input name="fallback_lpp" type="number" min="-1" required value="{{.C.FallbackLPP}}"></label>
+        </div>
+        <p class="hint">-1 deaktiviert den jeweiligen Ersatzwert. 0 W ist ein aktives Limit.</p>
+      </fieldset>
+      <fieldset class="inset">
+        <legend>MQTT</legend>
+        <div class="grid">
+          <label>Broker<input name="broker" placeholder="tcp://127.0.0.1:1883" maxlength="512" value="{{.C.Broker}}"></label>
+          <label>Topic-Präfix<input name="topic" required maxlength="160" value="{{.C.Topic}}"></label>
+          <label>Benutzername<input name="user" maxlength="256" value="{{.C.User}}" autocomplete="off"></label>
+          <label>Passwort<input type="password" name="password" maxlength="512" autocomplete="new-password" placeholder="{{if .PasswordSet}}Gespeichert{{else}}Nicht gesetzt{{end}}"></label>
+        </div>
+        <label class="check stack"><input name="clear_password" type="checkbox" value="1"> Gespeichertes Passwort löschen</label>
+        <p class="hint">Ein leerer Broker deaktiviert MQTT. TLS nutzt <code>ssl://</code> mit gültigem Broker-Zertifikat.</p>
+      </fieldset>
+    </div>
+    <button class="button primary stack" name="action" value="save">Speichern und neu starten</button>
+  </form>
+</section>
+<section class="panel" id="protokoll">
+  <h2>Regelprotokoll</h2>
+  <div data-status="journal-health">{{template "journal-health" .}}</div>
+  <p class="hint">EEBUS-Vorgaben, EMS-Sollwerte, Rückmeldungen und Netzleistungsmessungen mit UTC-Zeitstempel.</p>
+  <div class="actions">
+    <a class="button" href="?protokoll=regel-csv">Aktuelles Regelprotokoll (CSV)</a>
+    <a class="button" href="?protokoll=regel-csv-archiv">Vorheriges Regelprotokoll (CSV)</a>
+  </div>
+  <p class="hint">Bei 8 MiB beginnt ein neues Protokoll. Die vorherige Datei bleibt bis zur nächsten Rotation verfügbar.</p>
+  <details class="stack" open><summary>Dienstprotokoll</summary>
+    <div class="actions stack">
+      <a class="button" href="?protokoll=anzeigen" target="_blank" rel="noopener">Protokoll öffnen</a>
+      <a class="button" href="?protokoll=download">Protokoll herunterladen</a>
+    </div>
+    <pre data-status="log-lines">{{template "log-lines" .}}</pre></details>
+</section>
+<footer><small>Version {{.Version}}</small></footer>
+</main>
+</body>
+</html>
+{{define "status"}}
+  <dl class="status-list inset">
+    <div><dt>SHIP-Dienst</dt><dd>{{.SHIP}}</dd></div>
+    <div><dt>Gegenstelle</dt><dd><span class="bubble{{if .S.Connected}} online{{end}}">{{if .S.Connected}}Verbunden{{else}}Getrennt{{end}}</span>{{if and .Pair (or (not .S.Connected) (ne .Pair "Verbunden"))}} · {{.Pair}}{{end}}</dd></div>
+    <div><dt>EEBUS-Kommunikation</dt><dd>{{if .S.CommunicationOK}}Aktiv{{else}}Unterbrochen oder deaktiviert{{end}}</dd></div>
+    <div><dt>MQTT</dt><dd>{{.MQTT}}</dd></div>
+    <div class="full"><dt>Eigene SKI</dt><dd><code>{{.SKI}}</code></dd></div>
+  </dl>
+  <div class="grid readings">
+    <article class="inset reading"><h3>LPC · Bezug</h3>{{template "limit" .S.LPC}}</article>
+    <article class="inset reading"><h3>LPP · Einspeisung</h3>{{template "limit" .S.LPP}}</article>
+  </div>
+{{end}}
+{{define "paired-peer"}}Freigegebene Gegenstelle {{if .C.PeerSKI}}<code>{{.C.PeerSKI}}</code>{{else}}—{{end}}{{end}}
+{{define "unpair"}}{{if .C.PeerSKI}}<button class="button" name="action" value="unpair" formnovalidate>Kopplung entfernen</button>{{end}}{{end}}
+{{define "discovery"}}
+  {{range .Devices}}
+  <form class="device" method="post">
+    <input type="hidden" name="csrf" value="{{$.CSRF}}">
+    <input type="hidden" name="peer" value="{{.Ski}}">
+    <div><strong>{{.Name}}</strong> {{.Brand}} {{.Model}}<br><code>{{.Ski}}</code></div>
+    <button class="button" name="action" value="pair">Diese SKI freigeben</button>
+  </form>
+  {{else}}<p class="hint">Aktuell keine Geräte über mDNS sichtbar.</p>{{end}}
+{{end}}
+{{define "ems"}}
+  <p class="hint">{{if not .C.Broker}}MQTT ist deaktiviert.{{else if .EMSStatus}}{{.EMSStatus}}.{{else}}Warte auf das MQTT-Abonnement.{{end}} Die Zeitangabe zeigt den letzten Empfang.</p>
+  <dl class="status-list inset">
+    {{range .EMS}}<div><dt>{{.Label}}</dt><dd>{{if .Value.Received.IsZero}}Noch kein Wert empfangen{{else}}{{.Value.Watts}} W <small>· {{.Value.Received.Local.Format "02.01.2006 15:04:05 MST"}}</small>{{end}}</dd></div>{{end}}
+  </dl>
+{{end}}
+{{define "journal-health"}}{{if .JournalError}}<p class="feedback" role="alert">Das Regelprotokoll ist derzeit nicht vollständig verfügbar. Prüfe den freien Speicherplatz und das Systemjournal.</p>{{end}}{{end}}
+{{define "config-health"}}{{if .ConfigError}}<p class="feedback" role="alert">Die gespeicherte Konfiguration ist fehlerhaft. EEBUS und MQTT sind deaktiviert. Details stehen im Dienstprotokoll.</p>{{end}}{{end}}
+{{define "log-lines"}}{{range .Lines}}{{.}}
+{{else}}Noch keine Meldungen.{{end}}{{end}}
+{{define "limit"}}<dl>
+<dt>Effektives Limit</dt><dd class="value">{{if .Valid}}{{if .Active}}{{watts .LimitW}} W{{if .Fallback}} · Ersatzwert{{end}}{{else}}Freigegeben{{end}}{{else}}Ungültig{{end}}</dd>
+<dt>Grund</dt><dd>{{reason .Reason}}</dd>
+<dt>Empfangen / gültig bis</dt><dd>{{stamp .Received}} / {{stamp .Expires}}</dd>
+</dl>{{end}}

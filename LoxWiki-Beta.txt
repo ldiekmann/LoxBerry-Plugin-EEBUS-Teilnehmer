@@ -1,0 +1,30 @@
+====== EEBUS-Teilnehmer ======
+
+^ Version ^ Status ^ Plattform ^
+| 0.1.12 Beta | Erprobung | LoxBerry ab 4.0.0.15, Linux ARM64 (aarch64), systemd |
+
+Der EEBUS-Teilnehmer koppelt eine SHIP/SPINE-Gegenstelle und stellt LPC- und LPP-Vorgaben per MQTT für ein externes Energiemanagementsystem bereit. Auf Loxone kann eine separate Steuerungslogik diese Informationen auswerten. Eine Protokollquittierung bestätigt die Annahme der Vorgabe am Plugin. Sie bestätigt keine Anlagenreaktion.
+
+Für diese Beta stehen der Test mit einer realen FNN-Steuerbox und ein Konformitätsnachweis nach § 14a EnWG aus.
+
+===== Installieren =====
+
+  - Das ARM64-Installations-ZIP der Version 0.1.12 Beta aus dem Projekt-Release beziehen und mit ''SHA256SUMS'' prüfen.
+  - Im LoxBerry unter **Plugin-Verwaltung** das Installations-ZIP hochladen. Bei einem Upgrade zuvor den Plugin-Konfigurationsordner und die bisherige Installationsdatei sichern.
+  - Das Plugin öffnen, EEBUS-Schnittstelle und SHIP-Port wählen (Standard TCP 4712), speichern und die verifizierte Geräte-SKI koppeln.
+  - Für die Geräteerkennung ''_ship._tcp.local'' per mDNS (UDP 5353) verfügbar machen. Die Schnittstellenauswahl gilt für mDNS. SHIP lauscht systemweit. Begrenze IPv4- und IPv6-Zugriff über die Firewall auf das EEBUS-Netz.
+  - MQTT-Broker konfigurieren, bevorzugt mit ''ssl://'' und einem vertrauten Serverzertifikat. Getrennte Konten und Topic-ACLs für Bridge und EMS einrichten.
+
+===== MQTT und Ausfallverhalten =====
+
+Der Statusbereich aktualisiert sich im sichtbaren Browser-Tab alle fünf Sekunden. **Status aktualisieren** fragt sofort ab. Einstellungen und eingegebene SKI bleiben beim Abruf erhalten. Die Oberfläche zeigt den Zeitpunkt der letzten erfolgreichen Aktualisierung und meldet Kommunikationsfehler. In einem inaktiven Tab pausiert die automatische Abfrage.
+
+Standardpräfix der Bridge ist ''eebus''. ''lpc_Bezugslimit'' und ''lpp_Einspeiselimit'' sind in ganzen Watt angegeben. ''0'' ist ein aktives Null-Watt-Limit, ''-1'' bedeutet Freigabe und ''-2'' bedeutet ungültig. ''status'' liefert einen zusammenhängenden JSON-Datensatz. Für die Ausfalllogik ''mqtt_Verfuegbar'', ein frisches ''lebenszeichen'', EEBUS-Gültigkeit und den Ersatzwertstatus gemeinsam auswerten.
+
+Optionale Rückmeldungen unter ''loxone/eebus/ems/'' dienen Anzeige und Protokoll. Sie sind von der Anlagensteuerung getrennt. Das aktuelle und das vorherige CSV-Regelprotokoll lassen sich im Plugin herunterladen. Bei 8 MiB wird rotiert.
+
+Die ausführliche Installationsanleitung im Quellpaket dokumentiert alle Topics, Broker-Rechte und Abnahmetests. Im Zielsystem insbesondere Installation, Kopplung, Ausfallverhalten und Upgrade prüfen.
+
+===== Lizenz und Rückmeldungen =====
+
+Der Plugin-Code steht unter MIT. Die Third-Party Notices und Lizenztexte liegen den Archiven bei. Allgemeine Beta-Rückmeldungen gehören in das Projekt-Issue oder den zugehörigen Loxforum-Thread. Sicherheitsprobleme bitte privat über die Sicherheitsfunktion des Projekt-Repositorys melden.

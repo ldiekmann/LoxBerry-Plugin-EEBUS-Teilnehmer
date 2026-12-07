@@ -1,0 +1,78 @@
+# EEBUS-Teilnehmer 0.1.12 Beta installieren
+
+## Zielsystem und Dateien
+
+LoxBerry 4 mit systemd unter Linux ARM64 (`uname -m` liefert `aarch64`). Verwende mindestens LoxBerry 4.0.0.15 für die korrigierte Architekturprüfung. Das Installationsarchiv enthält die ausführbare Datei. Auf dem Zielsystem ist Go nicht erforderlich.
+
+Lege das Installationsarchiv und `SHA256SUMS` in dasselbe Verzeichnis und prüfe das Archiv vor dem Upload in LoxBerry. Linux:
+
+```sh
+grep '  EEBUS-Teilnehmer-LoxBerry4-0.1.12-beta-arm64.zip$' SHA256SUMS | sha256sum -c -
+```
+
+Auf macOS ersetze `sha256sum -c -` durch `shasum -a 256 -c -`. Bei einem Upgrade von 0.1.11 zuerst das Installations-ZIP der Vorgängerversion und den vorhandenen Plugin-Ordner unter `/opt/loxberry/config/plugins/eebusbridge/` sicher ablegen. Falls LoxBerry einen anderen Ordnernamen vergeben hat, verwende diesen. Die Sicherung enthält private Daten. Sichere besonders ältere CSV-Dateien vor dem Upgrade, wenn du den gesamten Verlauf langfristig aufbewahren willst.
+
+## Installation und erste Verbindung
+
+1. Öffne in der LoxBerry-Administration die Plugin-Verwaltung und lade das Installations-ZIP hoch. Prüfe anschließend das Installationsprotokoll.
+2. Öffne **EEBUS-Teilnehmer**. Prüfe, ob die Adminoberfläche erreichbar ist. Der Dienst erzeugt lokal eine SHIP-Identität. Mit `systemctl status loxberry-eebus-bridge.service` und `journalctl -u loxberry-eebus-bridge.service -n 100 --no-pager` lässt sich der Dienst prüfen.
+3. Wähle die Schnittstelle zum EEBUS-Netz und den SHIP-Port (Standard TCP 4712). Speichere und warte auf den automatischen Neustart. Für die Erkennung muss `_ship._tcp.local` per mDNS (UDP 5353) verfügbar sein. Prüfe bei VLAN-Trennung zusätzlich die gezielte, bidirektionale TCP-Erreichbarkeit nach Maßgabe der beteiligten Geräte. Begrenze den Zugriff auf den Listener per Firewall.
+4. Gleiche die 40-stellige SKI der Gegenstelle mit einem verlässlichen Wert am Gerät oder in dessen Verwaltung ab. Gib die Gegenstelle im Plugin frei und nutze, soweit das Gerät dies erfordert, die lokale SKI für die Kopplung am Gerät. Prüfe getrennt `SHIP verbunden` und den EEBUS-Heartbeat.
+5. Trage Broker-URI und expliziten Port ein, beispielsweise `ssl://mqtt.example.org:8883`. Installiere eine interne CA bei Bedarf in den System-Truststore des LoxBerry. Nutze ein dediziertes Broker-Konto und verifiziere die ACLs, bevor du die Daten in die EMS-Steuerung übernimmst.
+
+## Live-Aktualisierung der Adminseite
+
+Im sichtbaren Browser-Tab ruft das Adminpanel alle fünf Sekunden per AJAX den EEBUS- und MQTT-Status, LPC/LPP, EMS-Messwerte, die Geräteliste und die Protokollanzeige ab. **Status aktualisieren** startet denselben Abruf sofort. Beide Wege verwenden höchstens eine laufende Statusabfrage. Im Hintergrund pausiert der Abruf. Beim Zurückkehren in den Tab wird wieder abgefragt.
+
+Die Aktualisierung tauscht gezielt die Live-Anzeigen aus. Eingaben in den Einstellungen und im SKI-Feld bleiben erhalten. **Letzte erfolgreiche Aktualisierung** zeigt den Zeitpunkt des zuletzt geladenen Status. Die Zeitstempel an den EMS-Messwerten zeigen weiterhin deren tatsächlichen letzten Empfang. Bei einem Kommunikationsfehler erscheint eine Meldung und der zuletzt geladene Stand bleibt sichtbar. Ein erfolgreicher Folgeabruf entfernt die Meldung. Das Speichern der Konfiguration und die Kopplung lösen weiterhin den gewohnten Dienstneustart aus.
+
+## MQTT-Vertrag
+
+Die Bridge veröffentlicht mit QoS 1 unter dem konfigurierten Präfix (Standard `eebus`).
+
+| Suffix | Bedeutung |
+| --- | --- |
+| `lpc_Bezugslimit`, `lpp_Einspeiselimit` | Ganzzahl in W. `≥ 0` aktives Limit einschließlich 0 W, `-1` Freigabe, `-2` ungültige Vorgabe. Ein Bruchteil wird auf ganze Watt abgerundet. LPP wird als positiver Betrag übertragen. |
+| `lpc_ErsatzwertAktiv`, `lpp_ErsatzwertAktiv` | `1` wenn der jeweilige lokale Ersatzwert aktiv ist, sonst `0`. |
+| `ship_Verbunden`, `eebus_Kommunikation_OK` | Jeweils `1` oder `0` für SHIP-Verbindung und EEBUS-Kommunikationszustand. Für eine verwertbare Vorgabe auch Limit und Ersatzwertstatus prüfen. |
+| `status` | Zusammenhängender JSON-Schnappschuss mit Zeitstempel, Gültigkeit, Zustand, Rohwert und gegebenenfalls Ablaufzeit. |
+| `mqtt_Verfuegbar` | Retained. `1` im Betrieb, `0` beim regulären Stopp oder über den Broker-Last-Will bei Verbindungsverlust. |
+| `lebenszeichen` | Wechselnder Zahlenwert nach einem vom Broker bestätigten Publish-Durchlauf. Im Normalbetrieb ungefähr alle fünf Sekunden. |
+
+Alle übrigen Ausgänge sind ohne Retain. Nutze `status`, falls das EMS zusammengehörige Werte als einen Datensatz braucht. Ein per Einzel-Topic empfangenes Limit kann vor seinen Statussignalen eintreffen. Das EMS muss beim Start und bei Watchdog-Timeout seinen projektspezifischen sicheren Zustand selbst wählen. Berücksichtige dabei den MQTT-Status, das ausbleibende Lebenszeichen, die EEBUS-Gültigkeit sowie die lokal konfigurierten Ersatzwerte. Ein Ersatzwert von `-1` in der **Plugin-Konfiguration** deaktiviert den jeweiligen Ersatzwert.
+
+Die Bridge liest unter `loxone/eebus/ems/` ausschließlich diese Rückmeldungen:
+
+- `lpc_Bezugslimit_Sollwert`, `lpc_Bezugslimit_Rueckmeldung`
+- `lpp_Einspeiselimit_Sollwert`, `lpp_Einspeiselimit_Rueckmeldung`
+- `Netzleistung_Ist`, `Leistung_Ist`
+
+Erwartet werden Dezimalzahlen in W mit Dezimalpunkt im Bereich ±10.000.000 W und ohne Retain. Die Werte dienen Anzeige und Protokollierung. Sie verändern keine empfangene EEBUS-Vorgabe. Pro Broker eine Instanz mit diesen Rückmelde-Topics betreiben oder die Installationen durch getrennte Broker isolieren.
+
+Für den Handwerkertool-Test sind diese Rückmeldungen optional. `Netzleistung_Ist` ist für die am Netzanschlusspunkt gemessene Leistung vorgesehen. `Leistung_Ist` ist für einen separat im EMS erfassten Istwert vorgesehen, dessen Messpunkt du in Loxone festlegst. Wenn du dafür keinen eigenen Messwert hast, lass `loxone/eebus/ems/Leistung_Ist` weg. Die Anzeige bleibt ohne Empfang und der CSV-Eintrag meldet bei der vorgesehenen Stichprobe einen fehlenden Messwert.
+
+| Broker-Konto | Lesen | Schreiben |
+| --- | --- | --- |
+| Bridge | Die sechs genannten EMS-Topics | Die neun angegebenen Topic-Suffixe unter dem eigenen Präfix |
+| EMS | Die neun Bridge-Ausgänge | Die sechs genannten EMS-Topics |
+| Andere Konten | Nur bei Bedarf | Keine Schreibrechte auf diese Topics |
+
+## Ausfalltests und Protokoll
+
+Führe die Tests zunächst ohne aktive Anlagenregelung durch.
+
+| Test | Erwartung |
+| --- | --- |
+| SHIP-Port zum Start belegt, anschließend freigegeben | Status meldet den Startfehler. Nach Freigabe startet SHIP beim Wiederholungsversuch. |
+| Ungültige oder fremde SKI | Keine autorisierten LPC-/LPP-Änderungen. |
+| Aktives 0-W-Limit, anschließend Freigabe | Ausgabewerte erst `0`, dann `-1`. |
+| Heartbeat-Verlust, SHIP-Trennung oder Limitablauf | Status wechselt auf die passende Ursache. Konfigurierter Ersatzwert oder ungültiger Wert `-2`. |
+| MQTT-Ausfall oder Neustart des EMS | Das EMS erkennt fehlende Daten über den Watchdog und nutzt seine vorab geprüfte Ausfalllogik. |
+| Retained- oder zu großer EMS-Wert | Kein neuer angezeigter Messwert und kein zugehöriger Protokolleintrag. |
+| Einstellungen und SKI ändern, dann auf die nächste Live-Aktualisierung warten | Status und Zeitstempel aktualisieren sich. Die Eingaben bleiben bis zum Speichern oder Verwerfen im Browser erhalten. |
+| Während eines laufenden Abrufs wiederholt auf **Status aktualisieren** klicken oder den Tab wechseln | Es läuft höchstens ein Abruf. Im Hintergrund startet kein neuer. Beim Zurückkehren wird der Status erneut abgefragt. |
+| Statusdienst bei geöffneter Adminseite vorübergehend unterbrechen | Meldung erscheint. Messwerte und Zeitstempel bleiben auf dem zuletzt erfolgreichen Stand und aktualisieren sich nach Rückkehr des Dienstes. |
+| Update und Neustart von LoxBerry | Identität, Kopplung, Einstellungen und CSV-Dateien bleiben erhalten. |
+| Deinstallation nach Datensicherung | Der Dienst ist entfernt und der TCP-Port freigegeben. |
+
+Die Oberfläche bietet das aktuelle und vorherige Regelprotokoll als CSV. Bei 8 MiB wird rotiert und das frühere Archiv bei der nächsten Rotation ersetzt. Eine größere Datei aus 0.1.11 bleibt bis zur folgenden Rotation als vorherige Datei abrufbar. Leistungswerte und Zeitstempel im Protokoll belegen den Empfang und die Verarbeitung von Nachrichten. Die Anlagenreaktion und die Interoperabilität sind separat zu prüfen. Für die Beta liegt kein Nachweis der Konformität nach § 14a EnWG vor.
