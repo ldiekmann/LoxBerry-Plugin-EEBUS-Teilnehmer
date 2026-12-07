@@ -1,0 +1,23 @@
+# Build and test outputs
+/dist/
+/eebus-bridge
+*.test
+coverage.out
+
+# Local plugin data, certificates and secrets
+bridge.json
+identity.pem
+eebus-regelprotokoll*.csv
+.eebus-*
+.eebusbridge-*
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+*.swp
