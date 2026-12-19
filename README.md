@@ -1,26 +1,32 @@
-# EEBUS-Teilnehmer für LoxBerry · 0.1.13 Beta
+# EEBUS-Teilnehmer für LoxBerry · 0.1.14 Beta
 
 Das Plugin empfängt und quittiert LPC- und LPP-Vorgaben einer gekoppelten EEBUS-Gegenstelle über SHIP/SPINE. Es gibt deren Zustand per MQTT an ein externes Energiemanagementsystem (EMS) weiter, etwa an Loxone. Das EMS steuert die Anlage. Die SPINE-Quittierung bestätigt die Annahme der Vorgabe am Plugin. MQTT-PUBACK und EMS-Rückmeldungen sind getrennte Signale, aus denen sich keine physische Umsetzung ableiten lässt.
 
 Diese Beta ist für Erprobung vorgesehen. Die Interoperabilität mit einer realen FNN-Steuerbox und die Konformität nach § 14a EnWG sind offen.
 
-## Änderungen in 0.1.13-beta
+## Änderungen in 0.1.14-beta
+
+Sicherheitsupdate von `golang.org/x/net` auf v0.64.0 gegen die in der Binäranalyse von 0.1.13-beta gefundenen Schwachstellen [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) und [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052). Die erneute Quellcode- und Binäranalyse mit govulncheck v1.10.0 und Go 1.27.5 (Datenbankstand 16.12.2026) meldet keine bekannten Schwachstellen. Die lokal installierte Version bleibt eine Testfassung; ein Scan ist kein allgemeiner Sicherheitsnachweis. Die fachliche EEBUS- und MQTT-Logik bleibt unverändert.
+
+## Änderungen seit 0.1.12-beta (in 0.1.13-beta eingeführt)
 
 Der Entwicklungsbranch verwendet den evcc-Stack, getrennte LPC-/LPP-Zustandsautomaten und einen festen EEBUS-Heartbeat-Timeout von 120 s. Der Integrationsstand hat die automatisierten Tests mit Race-Detector, go vet und ARM64-Build bestanden. Diese Fassung ist zur lokalen Erprobung ohne aktive EEBUS-Anlagenregelung bestimmt; Veröffentlichung und reale Interoperabilität sind noch ausstehend. Die neuen Zustände und das abweichende Verhalten bei Ausfällen sind in der [Installationsanleitung](Installation-Beta.md#änderungen-gegenüber-0112-beta) beschrieben.
 
 ## Erprobungsstand und offene Punkte
 
-**Stand: 19.12.2026.** Lokaler Installationstest auf Raspberry Pi 5, LoxBerry 4.0.0.15, Linux ARM64, mit MQTT Gateway V2. Keine reale Steuerbox vorhanden oder getestet.
+**Stand: 19.12.2026.** Die nachstehende Tabelle trennt den Installationstest der Vorgängerversion 0.1.13-beta von den bestätigten Prüfungen der aktualisierten Version 0.1.14-beta. Lokaler Installationstest auf Raspberry Pi 5, LoxBerry 4.0.0.15, Linux ARM64, mit MQTT Gateway V2. Keine reale Steuerbox vorhanden oder getestet.
 
 | Prüfung | Ergebnis |
 | --- | --- |
-| Automatisierte Integrations- und Race-Tests, go vet, ARM64-Build | Bestanden am Integrationsstand |
-| SHA-256 und ZIP-Integrität der lokal gebauten Archive | Bestanden |
-| Installation/Upgrade, Versionsanzeige, vorhandene Konfiguration, Live-Status | Lokal geprüft |
-| MQTT Gateway V2 | Alle elf Topics sichtbar; Lebenszeichen wird aktualisiert |
-| Zustand ohne Steuerbox und ohne festgelegte Ersatzwerte | Beide Zustands-Topics `NOT_READY`, beide Limits `-2`, keine EEBUS-Verbindung |
+| Automatisierte Integrations- und Race-Tests, go vet, ARM64-Build | Bestanden für 0.1.13-beta und 0.1.14-beta |
+| SHA-256 und ZIP-Integrität der lokal gebauten Archive | Für beide Versionen bestanden |
+| Installation/Upgrade, Versionsanzeige, vorhandene Konfiguration, Live-Status | In 0.1.13-beta lokal geprüft |
+| MQTT Gateway V2 | In 0.1.13-beta alle elf Topics sichtbar; Lebenszeichen wird aktualisiert |
+| Zustand ohne Steuerbox und ohne festgelegte Ersatzwerte (0.1.13-beta) | Beide Zustands-Topics `NOT_READY`, beide Limits `-2`, keine EEBUS-Verbindung |
 | Reale Steuerbox, End-to-End-Regelung von Loxone/Huawei und Netzbetreiber-Abnahme | Nicht getestet bzw. nicht nachgewiesen |
-| Sicherheitsprüfung des Release-Builds | Noch offen |
+| Sicherheitsprüfung von 0.1.13-beta | Quellcodeanalyse: keine erreichbaren Schwachstellen; Binäranalyse: zwei Befunde in x/net |
+| Sicherheitsprüfung 0.1.14-beta | Quellcode- und Binärscan: keine bekannten Schwachstellen gefunden |
+| Upgrade auf 0.1.14-beta | Version angezeigt, Einstellungen erhalten, MQTT-Lebenszeichen empfangen |
 
 ### Geplante Arbeiten
 
@@ -29,31 +35,32 @@ Der Entwicklungsbranch verwendet den evcc-Stack, getrennte LPC-/LPP-Zustandsauto
 - [ ] Vor jeder aktiven EEBUS-Anlagenregelung die Loxone-Grenzwertauswertung prüfen: `-2` ist ungültig, `-1` bedeutet keine externe Begrenzung, `0` ist ein aktives Null-Watt-Limit und positive Werte sind Leistungsgrenzen. Diese Fälle dürfen nicht pauschal zusammengefasst werden. MQTT-Verfügbarkeit, Lebenszeichen, Gültigkeit und sichere Ausfalllogik separat berücksichtigen. Tatsächliche Umsetzung an der Anlage nachweisen.
 - [ ] JSON-Zustandsanzeige vereinheitlichen: Vor Betriebsbereitschaft ist `betriebszustand` im JSON leer, die beiden Einzel-Topics zeigen bereits `NOT_READY`.
 - [ ] MGCP (Monitoring of Grid Connection Point) als zukünftigen EEBUS-Use-Case prüfen und implementieren; gehört noch nicht zum Funktionsumfang.
-- [ ] Sicherheitsprüfung des Release-Builds und abschließende Abnahme; anschließend Veröffentlichung als Pre-release entsprechend der [Releaseanleitung](Beta-veroeffentlichen.md).
+- [x] Sicherheitsprüfung des lokalen Builds 0.1.14-beta (19.12.2026).
+- [ ] Vollständige Abnahme und Freigabe; anschließend Veröffentlichung als Pre-release entsprechend der [Releaseanleitung](Beta-veroeffentlichen.md).
 
 Die bisherige lokale Erprobung ist kein Nachweis der Konformität nach § 14a EnWG oder der erfolgreichen Steuerung einer PV-/Speicheranlage durch eine reale Steuerbox.
 
 ## Einstieg
 
 - Zielplattform ist LoxBerry 4 mit systemd unter Linux ARM64 (`aarch64`), beispielsweise auf Raspberry Pi 5. Verwende eine LoxBerry-Version mit korrigierter Architekturprüfung, mindestens 4.0.0.15.
-- Verwende aus den lokal erzeugten Testdateien (oder nach Freigabe den Release-Dateien) das Archiv `EEBUS-Teilnehmer-LoxBerry4-0.1.13-beta-arm64.zip` für die manuelle Installation über die Plugin-Verwaltung.
+- Verwende aus den lokal erzeugten Testdateien (oder nach Freigabe den Release-Dateien) das Archiv `EEBUS-Teilnehmer-LoxBerry4-0.1.14-beta-arm64.zip` für die manuelle Installation über die Plugin-Verwaltung.
 - Die Adminseite aktualisiert Status, Messwerte, erkannte Geräte und Dienstprotokoll automatisch alle fünf Sekunden im sichtbaren Tab. Ungespeicherte Eingaben bleiben beim Abruf erhalten.
 - Die [Installationsanleitung](Installation-Beta.md) enthält Upgrade, SKI-Kopplung, MQTT-Topics und Ausfalltests. Der [Wiki-Text](LoxWiki-Beta.txt) verwendet DokuWiki-Syntax.
 - Das Quellarchiv enthält Go-Code, LoxBerry-Dateien und die Build-Anleitung. `source.tar.gz` im Installations-ZIP enthält denselben Quellstand.
 
 ## Entwicklung
 
-Für diesen Release wurde Go **1.27.5** verwendet. Das Modul fordert mindestens Go 1.26.0. Für einen erneuten Release-Build verwende die dokumentierte Patchversion.
+Für den geprüften Build wurde Go **1.27.5** verwendet. Das Modul fordert mindestens Go 1.26.0. Für einen erneuten Release-Build verwende die dokumentierte Patchversion.
 
 ```sh
 go mod download all
 go mod verify
 EEBUS_TEST_NETWORK=1 go test -count=1 -race ./...
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go vet ./...
-mkdir -p dist/0.1.13-beta
-GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -ldflags '-s -w' -o dist/0.1.13-beta/eebus-bridge .
-python3 scripts/refresh_licenses.py dist/0.1.13-beta/eebus-bridge
-python3 scripts/package_release.py dist/0.1.13-beta/eebus-bridge dist/0.1.13-beta
+mkdir -p dist/0.1.14-beta
+GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -ldflags '-s -w' -o dist/0.1.14-beta/eebus-bridge .
+python3 scripts/refresh_licenses.py dist/0.1.14-beta/eebus-bridge
+python3 scripts/package_release.py dist/0.1.14-beta/eebus-bridge dist/0.1.14-beta
 ```
 
 Der Netzwerktestschalter aktiviert lokale Unix-Socket- und MQTT-Loopback-Tests. Die [Releaseanleitung](Beta-veroeffentlichen.md) dokumentiert Paketbau und Prüfung. In [SECURITY.md](SECURITY.md) steht der Meldeweg für Sicherheitsprobleme.

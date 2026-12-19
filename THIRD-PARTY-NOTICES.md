@@ -1,4 +1,4 @@
-# Third-Party Notices · 0.1.13-beta
+# Third-Party Notices · 0.1.14-beta
 
 Die [MIT-Lizenz](LICENSE) gilt für den eigenen Plugin-Code. Die unten verlinkten unveränderten Lizenztexte stammen aus den per Go-Modulchecksumme geprüften Originalmodulen bzw. der beim Build verwendeten Go-Distribution.
 Im Installationsarchiv liegen die Beilagen unter `data/licenses/`.
@@ -38,7 +38,7 @@ Paho MQTT wird wie bisher unter der Eclipse Distribution License 1.0 weitergegeb
 | [github.com/rickb777/period](https://pkg.go.dev/github.com/rickb777/period@v1.0.22) | `v1.0.22` | [LICENSE](licenses/github.com_rickb777_period@v1.0.22/LICENSE) |
 | [github.com/rickb777/plural](https://pkg.go.dev/github.com/rickb777/plural@v1.4.7) | `v1.4.7` | [LICENSE](licenses/github.com_rickb777_plural@v1.4.7/LICENSE) |
 | [gitlab.com/c0b/go-ordered-json](https://pkg.go.dev/gitlab.com/c0b/go-ordered-json@v0.0.0-20201030195603-febf46534d5a) | `v0.0.0-20201030195603-febf46534d5a` | [LICENSE](licenses/gitlab.com_c0b_go-ordered-json@v0.0.0-20201030195603-febf46534d5a/LICENSE) |
-| [golang.org/x/net](https://pkg.go.dev/golang.org/x/net@v0.63.0) | `v0.63.0` | [LICENSE](licenses/golang.org_x_net@v0.63.0/LICENSE), [PATENTS](licenses/golang.org_x_net@v0.63.0/PATENTS) |
+| [golang.org/x/net](https://pkg.go.dev/golang.org/x/net@v0.64.0) | `v0.64.0` | [LICENSE](licenses/golang.org_x_net@v0.64.0/LICENSE), [PATENTS](licenses/golang.org_x_net@v0.64.0/PATENTS) |
 | [golang.org/x/sync](https://pkg.go.dev/golang.org/x/sync@v0.23.0) | `v0.23.0` | [LICENSE](licenses/golang.org_x_sync@v0.23.0/LICENSE), [PATENTS](licenses/golang.org_x_sync@v0.23.0/PATENTS) |
 | [golang.org/x/sys](https://pkg.go.dev/golang.org/x/sys@v0.50.0) | `v0.50.0` | [LICENSE](licenses/golang.org_x_sys@v0.50.0/LICENSE), [PATENTS](licenses/golang.org_x_sys@v0.50.0/PATENTS) |
 
@@ -56,7 +56,7 @@ Paho MQTT wird wie bisher unter der Eclipse Distribution License 1.0 weitergegeb
 | [github.com/stretchr/objx](https://pkg.go.dev/github.com/stretchr/objx@v0.5.3) | `v0.5.3` | [LICENSE](licenses/github.com_stretchr_objx@v0.5.3/LICENSE) |
 | [github.com/stretchr/testify](https://pkg.go.dev/github.com/stretchr/testify@v1.11.1) | `v1.11.1` | [LICENSE](licenses/github.com_stretchr_testify@v1.11.1/LICENSE) |
 | [go.uber.org/mock](https://pkg.go.dev/go.uber.org/mock@v0.6.0) | `v0.6.0` | [AUTHORS](licenses/go.uber.org_mock@v0.6.0/AUTHORS), [LICENSE](licenses/go.uber.org_mock@v0.6.0/LICENSE) |
-| [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto@v0.59.0) | `v0.59.0` | [LICENSE](licenses/golang.org_x_crypto@v0.59.0/LICENSE), [PATENTS](licenses/golang.org_x_crypto@v0.59.0/PATENTS) |
+| [golang.org/x/crypto](https://pkg.go.dev/golang.org/x/crypto@v0.60.0) | `v0.60.0` | [LICENSE](licenses/golang.org_x_crypto@v0.60.0/LICENSE), [PATENTS](licenses/golang.org_x_crypto@v0.60.0/PATENTS) |
 | [golang.org/x/mod](https://pkg.go.dev/golang.org/x/mod@v0.38.0) | `v0.38.0` | [LICENSE](licenses/golang.org_x_mod@v0.38.0/LICENSE), [PATENTS](licenses/golang.org_x_mod@v0.38.0/PATENTS) |
 | [golang.org/x/term](https://pkg.go.dev/golang.org/x/term@v0.48.0) | `v0.48.0` | [LICENSE](licenses/golang.org_x_term@v0.48.0/LICENSE), [PATENTS](licenses/golang.org_x_term@v0.48.0/PATENTS) |
 | [golang.org/x/text](https://pkg.go.dev/golang.org/x/text@v0.44.0) | `v0.44.0` | [LICENSE](licenses/golang.org_x_text@v0.44.0/LICENSE), [PATENTS](licenses/golang.org_x_text@v0.44.0/PATENTS) |

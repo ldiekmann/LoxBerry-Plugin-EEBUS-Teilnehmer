@@ -1,5 +1,5 @@
 {
-  "binary_sha256": "c175ba419843d6ac5ff0600b565724979a3f47d9aa62eba89703bc3ce544f8a5",
+  "binary_sha256": "32259e7954905e101db3fe38912ade98a072af774a2e6c7d8e3fcd2cfc1dc2f8",
   "files": {
     "licenses/Go-1.27.5/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
     "licenses/Go-1.27.5/PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
@@ -49,12 +49,12 @@
     "licenses/gitlab.com_c0b_go-ordered-json@v0.0.0-20201030195603-febf46534d5a/LICENSE": "3a992a6000f1f1816cf8ddec03aa40070b491ea3aed4581651575eff89a4d53d",
     "licenses/go.uber.org_mock@v0.6.0/AUTHORS": "638fe32585f50191c76b3f7ccfc0e0710c7bcd9f11620709bcc705083395b913",
     "licenses/go.uber.org_mock@v0.6.0/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-    "licenses/golang.org_x_crypto@v0.59.0/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
-    "licenses/golang.org_x_crypto@v0.59.0/PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "licenses/golang.org_x_crypto@v0.60.0/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "licenses/golang.org_x_crypto@v0.60.0/PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
     "licenses/golang.org_x_mod@v0.38.0/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
     "licenses/golang.org_x_mod@v0.38.0/PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
-    "licenses/golang.org_x_net@v0.63.0/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
-    "licenses/golang.org_x_net@v0.63.0/PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "licenses/golang.org_x_net@v0.64.0/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "licenses/golang.org_x_net@v0.64.0/PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
     "licenses/golang.org_x_sync@v0.23.0/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
     "licenses/golang.org_x_sync@v0.23.0/PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
     "licenses/golang.org_x_sys@v0.50.0/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
@@ -311,11 +311,11 @@
     {
       "binary": false,
       "files": [
-        "licenses/golang.org_x_crypto@v0.59.0/LICENSE",
-        "licenses/golang.org_x_crypto@v0.59.0/PATENTS"
+        "licenses/golang.org_x_crypto@v0.60.0/LICENSE",
+        "licenses/golang.org_x_crypto@v0.60.0/PATENTS"
       ],
       "path": "golang.org/x/crypto",
-      "version": "v0.59.0"
+      "version": "v0.60.0"
     },
     {
       "binary": false,
@@ -329,11 +329,11 @@
     {
       "binary": true,
       "files": [
-        "licenses/golang.org_x_net@v0.63.0/LICENSE",
-        "licenses/golang.org_x_net@v0.63.0/PATENTS"
+        "licenses/golang.org_x_net@v0.64.0/LICENSE",
+        "licenses/golang.org_x_net@v0.64.0/PATENTS"
       ],
       "path": "golang.org/x/net",
-      "version": "v0.63.0"
+      "version": "v0.64.0"
     },
     {
       "binary": true,
@@ -390,8 +390,8 @@
       "version": "v3.0.1"
     }
   ],
-  "notices_sha256": "efb96bf03d3f7ebc9f23f63a876b10cf9ef45b7ebf2446d12246dafdf313b63a",
-  "release": "0.1.13-beta",
+  "notices_sha256": "c5a84a6becc04d75aa2812072f2eddddd57a56b66390da37a9751b06c7f6dae8",
+  "release": "0.1.14-beta",
   "schema": 1,
   "toolchain": "go1.27.5"
 }

@@ -1,4 +1,4 @@
-# EEBUS-Teilnehmer 0.1.13 Beta installieren
+# EEBUS-Teilnehmer 0.1.14 Beta installieren
 
 ## Zielsystem und Dateien
 
@@ -7,7 +7,7 @@ LoxBerry 4 mit systemd unter Linux ARM64 (`uname -m` liefert `aarch64`). Verwend
 Lege das Installationsarchiv und `SHA256SUMS` in dasselbe Verzeichnis und prüfe das Archiv vor dem Upload in LoxBerry. Linux:
 
 ```sh
-grep '  EEBUS-Teilnehmer-LoxBerry4-0.1.13-beta-arm64.zip$' SHA256SUMS | sha256sum -c -
+grep '  EEBUS-Teilnehmer-LoxBerry4-0.1.14-beta-arm64.zip$' SHA256SUMS | sha256sum -c -
 ```
 
 Auf macOS ersetze `sha256sum -c -` durch `shasum -a 256 -c -`. Bei einem Upgrade von einer früheren Beta zuerst das Installations-ZIP der Vorgängerversion und den vorhandenen Plugin-Ordner unter `/opt/loxberry/config/plugins/eebusbridge/` sicher ablegen. Falls LoxBerry einen anderen Ordnernamen vergeben hat, verwende diesen. Die Sicherung enthält private Daten. Sichere besonders ältere CSV-Dateien vor dem Upgrade, wenn du den gesamten Verlauf langfristig aufbewahren willst.
@@ -28,7 +28,7 @@ Die Aktualisierung tauscht gezielt die Live-Anzeigen aus. Eingaben in den Einste
 
 ## Änderungen gegenüber 0.1.12-beta
 
-**Nur für Tests ohne aktive Anlagenregelung.** Die folgenden Änderungen gelten für die lokale 0.1.13-beta-Testfassung.
+**Nur für Tests ohne aktive Anlagenregelung.** Die folgenden Änderungen wurden in 0.1.13-beta eingeführt und gelten auch für 0.1.14-beta. Zusätzlich enthält 0.1.14-beta das Sicherheitsupdate von `golang.org/x/net` auf v0.64.0.
 
 - LPC und LPP haben getrennte Zustände: `INIT`, `LIMITED`, `UNLIMITED_CONTROLLED`, `FAILSAFE`, `UNLIMITED_AUTONOMOUS`. Ohne SHIP-Start oder Gegenstelle ist der Zustand nicht bereit.
 - Die beiden Ersatzwerte müssen bewusst für die Anlage festgelegt werden. Der bisherige Konfigurationswert `-1` bleibt beim Upgrade unverändert, blockiert aber den SHIP-Dienst, bis beide Werte angegeben sind. Es gibt keine automatische Umwandlung in 0 W.
@@ -78,7 +78,7 @@ Die zwei Betriebszustands-Topics sind für Visualisierung, Diagnose und Benachri
 
 Vor der aktiven Steuerung sind die unterschiedlichen Limitcodes `-2`, `-1`, `0` und positive Werte getrennt auszuwerten (siehe MQTT-Vertrag). Eine pauschale Abbildung von Werten kleiner oder gleich null auf die Nennleistung würde insbesondere ein aktives 0-W-Limit verwerfen und ist für die aktive Regelung ungeeignet. Ein eigener MQTT-Watchdog und eine zur Anlage passende Ausfalllogik sind zu prüfen. Die Umsetzung empfangener Vorgaben am Netzanschlusspunkt muss praktisch nachgewiesen werden.
 
-Am 19.12.2026 wurde die Version auf einem Raspberry Pi 5 mit LoxBerry 4.0.0.15 installiert und die MQTT-Ausgabe ohne Steuerbox geprüft. Alle elf Topics waren sichtbar. Beide Zustands-Topics lieferten bei nicht festgelegten Ersatzwerten `NOT_READY`. Im JSON-Status war das entsprechende Feld `betriebszustand` noch leer; dies ist eine bekannte Unstimmigkeit. Es wurde keine reale Steuerbox getestet. Die folgenden Ausfalltests am Zielsystem mit Gegenstelle sind daher weiterhin als Abnahmeaufgaben zu verstehen, nicht als bereits bestandene Praxistests.
+Am 19.12.2026 wurde die Vorgängerversion 0.1.13-beta auf einem Raspberry Pi 5 mit LoxBerry 4.0.0.15 installiert und die MQTT-Ausgabe ohne Steuerbox geprüft. Alle elf Topics waren sichtbar. Beide Zustands-Topics lieferten bei nicht festgelegten Ersatzwerten `NOT_READY`. Im JSON-Status war das entsprechende Feld `betriebszustand` noch leer; dies ist eine bekannte Unstimmigkeit. Es wurde keine reale Steuerbox getestet. Das anschließende lokale Upgrade auf 0.1.14-beta wurde ebenfalls geprüft: Versionsanzeige, erhaltene Einstellungen und MQTT-Lebenszeichen sind bestätigt. Die folgenden Ausfalltests am Zielsystem mit Gegenstelle sind daher weiterhin als Abnahmeaufgaben zu verstehen, nicht als bereits bestandene Praxistests.
 
 ## Ausfalltests und Protokoll
 
