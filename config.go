@@ -17,7 +17,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/enbility/ship-go/cert"
+	"github.com/evcc-io/ship-go/cert"
 )
 
 const maxWatts = 10000000

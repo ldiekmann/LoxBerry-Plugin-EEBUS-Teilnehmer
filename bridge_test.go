@@ -7,14 +7,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/enbility/eebus-go/api"
-	"github.com/enbility/eebus-go/service"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	eglpc "github.com/enbility/eebus-go/usecases/eg/lpc"
-	eglpp "github.com/enbility/eebus-go/usecases/eg/lpp"
-	shipapi "github.com/enbility/ship-go/api"
-	spineapi "github.com/enbility/spine-go/api"
-	"github.com/enbility/spine-go/model"
+	"github.com/evcc-io/eebus-go/api"
+	"github.com/evcc-io/eebus-go/service"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	eglpc "github.com/evcc-io/eebus-go/usecases/eg/lpc"
+	eglpp "github.com/evcc-io/eebus-go/usecases/eg/lpp"
+	shipapi "github.com/evcc-io/ship-go/api"
+	spineapi "github.com/evcc-io/spine-go/api"
+	"github.com/evcc-io/spine-go/model"
 )
 
 func TestIdentityAndConfigPersist(t *testing.T) {

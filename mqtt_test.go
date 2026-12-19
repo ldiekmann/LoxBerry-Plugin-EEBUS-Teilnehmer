@@ -15,7 +15,7 @@ import (
 	"time"
 
 	mqttpackets "github.com/eclipse/paho.mqtt.golang/packets"
-	ucapi "github.com/enbility/eebus-go/usecases/api"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
 )
 
 func TestMQTTLoopback(t *testing.T) {

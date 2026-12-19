@@ -2,16 +2,15 @@ module loxberry-eebus-bridge
 
 go 1.26.0
 
-require (
-	github.com/eclipse/paho.mqtt.golang v1.5.2
-	github.com/enbility/eebus-go v0.8.0
-	github.com/enbility/ship-go v0.7.0
-	github.com/enbility/spine-go v0.8.0
-)
+require github.com/eclipse/paho.mqtt.golang v1.5.2
+
+require github.com/evcc-io/zeroconf/v3 v3.1.0 // indirect
 
 require (
 	github.com/enbility/go-avahi v1.1.0 // indirect
-	github.com/enbility/zeroconf/v3 v3.0.0 // indirect
+	github.com/evcc-io/eebus-go v1.0.1
+	github.com/evcc-io/ship-go v1.0.0
+	github.com/evcc-io/spine-go v1.0.1
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	github.com/golanguzb70/lrucache v1.2.0 // indirect
 	github.com/gorilla/websocket v1.5.4-0.20240701034025-d67f41855da4 // indirect

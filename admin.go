@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	shipapi "github.com/enbility/ship-go/api"
+	shipapi "github.com/evcc-io/ship-go/api"
 )
 
 //go:embed admin.html

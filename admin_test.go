@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	ucapi "github.com/enbility/eebus-go/usecases/api"
-	shipapi "github.com/enbility/ship-go/api"
+	ucapi "github.com/evcc-io/eebus-go/usecases/api"
+	shipapi "github.com/evcc-io/ship-go/api"
 )
 
 func TestAdminStatusReturnsLiveFragments(t *testing.T) {
