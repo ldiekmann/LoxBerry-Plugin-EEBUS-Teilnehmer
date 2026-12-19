@@ -1,12 +1,16 @@
 # Änderungen
 
-## 0.1.13 Beta · 2026-12-19 (lokale Testfassung)
+## 0.1.13 Beta · 2026-12-19 (lokal installierte Testfassung)
 
 - Migration der EEBUS-Abhängigkeiten auf evcc eebus-go 1.0.1, ship-go 1.0.0 und spine-go 1.0.1; Versionsanzeige im LoxBerry-Kopf.
 - LPC/LPP-Zustandsautomaten in die Bridge integriert; getrennte Heartbeats, Protokoll-Limitdauer, Initialisierung/Failsafe und SPINE-Schreibbestätigung.
 - Beide Ersatzwerte müssen ausdrücklich konfiguriert werden, keine implizite Null-Watt-Konfiguration. Gemeinsame Failsafe-Mindestdauer 2–24 Stunden.
 - Neue Zustandsanzeigen in Adminpanel und MQTT; bisherige Zahlencodierung der Limits unverändert.
-- Automatisierter Gesamttest mit Race-Detector, go vet und ARM64-Build des Integrationsstands bestanden. Lizenzsammlung aus dem tatsächlich gebauten Go-Modulgraphen; Paketbau prüft SHA256 des Binary und der Lizenzdateien. Praxistest und Veröffentlichung stehen noch aus.
+- Automatisierter Gesamttest mit Race-Detector, go vet und ARM64-Build des Integrationsstands bestanden. Lizenzsammlung aus dem tatsächlich gebauten Go-Modulgraphen; Paketbau prüft SHA256 des Binary und der Lizenzdateien. SHA-256-Prüfung beider Release-ZIP-Dateien und ZIP-Integritätsprüfung bestanden.
+- Lokaler Installationstest am 19.12.2026 auf Raspberry Pi 5 mit LoxBerry 4.0.0.15 (ARM64): Version 0.1.13-beta wird im Plugin-Kopf angezeigt; vorhandene Konfiguration und MQTT-Zugang bleiben erhalten; Live-Status und MQTT-Publikationen funktionieren.
+- Alle elf Bridge-Topics sind im MQTT Gateway V2 sichtbar. Ohne Steuerbox und mit nicht festgelegten Ersatzwerten: beide Betriebszustände `NOT_READY`, beide Limits `-2`, Ersatzwert- und Verbindungssignale `0`, MQTT-Verfügbarkeit `1`, wechselndes Lebenszeichen.
+- Bekannte Unstimmigkeit: Im JSON-Status ist das Feld `betriebszustand` vor Betriebsbereitschaft leer, während die separaten Zustands-Topics `NOT_READY` liefern.
+- Offen: Test mit realer Steuerbox (noch nicht durchgeführt), End-to-End-Abnahme einschließlich der Loxone-Grenzwertauswertung und Ausfalllogik, aktueller Sicherheitsscan des Release-Builds und Veröffentlichung. MGCP ist noch nicht implementiert. Die Beta ist nicht für einen unbeaufsichtigten aktiven Steuerbetrieb freigegeben.
 
 ## 0.1.12 Beta · 2026-12-07
 

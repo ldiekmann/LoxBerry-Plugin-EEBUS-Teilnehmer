@@ -32,6 +32,10 @@ Race-Tests benötigen die native C-Toolchain und lokale Test-Sockets. Der Linux-
 2. Upgrade von 0.1.11 mit vorhandener Identität und Einstellungen erproben. SKI, Konfiguration, Dienststatus und CSV-Dateien vor und nach dem Upgrade vergleichen. Danach Deinstallation prüfen.
 3. Mit einer realen Gegenstelle die Ausfalltests aus [Installation-Beta.md](Installation-Beta.md) durchführen. Befunde und genaue Testumgebung im Release dokumentieren.
 
+**Erprobungsstand 19.12.2026:** Die lokale Installation auf Raspberry Pi 5 mit LoxBerry 4.0.0.15, Versionsanzeige, Übernahme der vorhandenen Konfiguration, MQTT-Verfügbarkeit, Lebenszeichen und alle elf Topics sind geprüft; SHA-256 und ZIP-Integrität der lokal gebauten Archive ebenfalls. Die vollständige Zielsystem-Abnahme (einschließlich der Ausfall-, Kopplungs- und Deinstallationstests) ist damit nicht erledigt. Eine reale Steuerbox war nicht vorhanden und wurde nicht getestet. Der Sicherheitsscan des endgültigen Builds steht noch aus. Siehe [Erprobungsstand im README](README.md#erprobungsstand-und-offene-punkte).
+
+Nach Änderungen an der Dokumentation die beiden Release-Archive und SHA256SUMS mit dem Paket-Skript erneut erzeugen und prüfen, damit die enthaltenen Quellen und Beschreibungen dem zu taggenden Stand entsprechen.
+
 ## Dateien für den Pre-release
 
 - `EEBUS-Teilnehmer-LoxBerry4-0.1.13-beta-arm64.zip` ist das Installations-Asset.

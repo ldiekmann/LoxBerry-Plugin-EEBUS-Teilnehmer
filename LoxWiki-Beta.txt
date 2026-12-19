@@ -5,7 +5,7 @@
 
 Der EEBUS-Teilnehmer koppelt eine SHIP/SPINE-Gegenstelle und stellt LPC- und LPP-Vorgaben per MQTT für ein externes Energiemanagementsystem bereit. Auf Loxone kann eine separate Steuerungslogik diese Informationen auswerten. Eine Protokollquittierung bestätigt die Annahme der Vorgabe am Plugin. Sie bestätigt keine Anlagenreaktion.
 
-Für diese Beta stehen der Test mit einer realen FNN-Steuerbox und ein Konformitätsnachweis nach § 14a EnWG aus.
+Lokaler Installationstest am 19.12.2026 auf Raspberry Pi 5 mit LoxBerry 4.0.0.15 erfolgreich; alle elf MQTT-Topics wurden ohne Steuerbox angezeigt. Eine reale FNN-Steuerbox war nicht vorhanden und wurde nicht getestet. Reale Anlagenregelung, vollständige Abnahme, Sicherheitsscan des Release-Builds und Konformitätsnachweis nach § 14a EnWG stehen noch aus. MGCP (Monitoring of Grid Connection Point) ist noch nicht implementiert.
 
 ===== Installieren =====
 

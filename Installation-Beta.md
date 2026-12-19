@@ -72,6 +72,14 @@ Für den Handwerkertool-Test sind diese Rückmeldungen optional. `Netzleistung_I
 | EMS | Die elf Bridge-Ausgänge | Die sechs genannten EMS-Topics |
 | Andere Konten | Nur bei Bedarf | Keine Schreibrechte auf diese Topics |
 
+## Hinweise zur späteren Integration in Loxone
+
+Die zwei Betriebszustands-Topics sind für Visualisierung, Diagnose und Benachrichtigungen vorgesehen. In der lokalen Testinstallation ohne Steuerbox bleiben sie vorerst nicht abonniert. Die bestehenden vier Abonnements für LPC, LPP, Lebenszeichen und Kommunikation bleiben unverändert.
+
+Vor der aktiven Steuerung sind die unterschiedlichen Limitcodes `-2`, `-1`, `0` und positive Werte getrennt auszuwerten (siehe MQTT-Vertrag). Eine pauschale Abbildung von Werten kleiner oder gleich null auf die Nennleistung würde insbesondere ein aktives 0-W-Limit verwerfen und ist für die aktive Regelung ungeeignet. Ein eigener MQTT-Watchdog und eine zur Anlage passende Ausfalllogik sind zu prüfen. Die Umsetzung empfangener Vorgaben am Netzanschlusspunkt muss praktisch nachgewiesen werden.
+
+Am 19.12.2026 wurde die Version auf einem Raspberry Pi 5 mit LoxBerry 4.0.0.15 installiert und die MQTT-Ausgabe ohne Steuerbox geprüft. Alle elf Topics waren sichtbar. Beide Zustands-Topics lieferten bei nicht festgelegten Ersatzwerten `NOT_READY`. Im JSON-Status war das entsprechende Feld `betriebszustand` noch leer; dies ist eine bekannte Unstimmigkeit. Es wurde keine reale Steuerbox getestet. Die folgenden Ausfalltests am Zielsystem mit Gegenstelle sind daher weiterhin als Abnahmeaufgaben zu verstehen, nicht als bereits bestandene Praxistests.
+
 ## Ausfalltests und Protokoll
 
 Führe die Tests zunächst ohne aktive Anlagenregelung durch.

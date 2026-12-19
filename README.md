@@ -6,7 +6,32 @@ Diese Beta ist für Erprobung vorgesehen. Die Interoperabilität mit einer reale
 
 ## Änderungen in 0.1.13-beta
 
-Der Entwicklungsbranch verwendet den evcc-Stack, getrennte LPC-/LPP-Zustandsautomaten und einen festen EEBUS-Heartbeat-Timeout von 120 s. Der Integrationsstand hat die automatisierten Tests mit Race-Detector, go vet und ARM64-Build bestanden. Diese Fassung ist zur lokalen Erprobung ohne aktive Anlagenregelung bestimmt; Veröffentlichung und reale Interoperabilität sind noch ausstehend. Die neuen Zustände und das abweichende Verhalten bei Ausfällen sind in der [Installationsanleitung](Installation-Beta.md#änderungen-gegenüber-0112-beta) beschrieben.
+Der Entwicklungsbranch verwendet den evcc-Stack, getrennte LPC-/LPP-Zustandsautomaten und einen festen EEBUS-Heartbeat-Timeout von 120 s. Der Integrationsstand hat die automatisierten Tests mit Race-Detector, go vet und ARM64-Build bestanden. Diese Fassung ist zur lokalen Erprobung ohne aktive EEBUS-Anlagenregelung bestimmt; Veröffentlichung und reale Interoperabilität sind noch ausstehend. Die neuen Zustände und das abweichende Verhalten bei Ausfällen sind in der [Installationsanleitung](Installation-Beta.md#änderungen-gegenüber-0112-beta) beschrieben.
+
+## Erprobungsstand und offene Punkte
+
+**Stand: 19.12.2026.** Lokaler Installationstest auf Raspberry Pi 5, LoxBerry 4.0.0.15, Linux ARM64, mit MQTT Gateway V2. Keine reale Steuerbox vorhanden oder getestet.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Automatisierte Integrations- und Race-Tests, go vet, ARM64-Build | Bestanden am Integrationsstand |
+| SHA-256 und ZIP-Integrität der lokal gebauten Archive | Bestanden |
+| Installation/Upgrade, Versionsanzeige, vorhandene Konfiguration, Live-Status | Lokal geprüft |
+| MQTT Gateway V2 | Alle elf Topics sichtbar; Lebenszeichen wird aktualisiert |
+| Zustand ohne Steuerbox und ohne festgelegte Ersatzwerte | Beide Zustands-Topics `NOT_READY`, beide Limits `-2`, keine EEBUS-Verbindung |
+| Reale Steuerbox, End-to-End-Regelung von Loxone/Huawei und Netzbetreiber-Abnahme | Nicht getestet bzw. nicht nachgewiesen |
+| Sicherheitsprüfung des Release-Builds | Noch offen |
+
+### Geplante Arbeiten
+
+- [ ] Reale Steuerbox koppeln; LPC und LPP einschließlich Heartbeat, Failsafe, Ablauf und Wiederverbindung nach der Installationsanleitung praktisch prüfen.
+- [ ] In Loxone die beiden optionalen Text-Topics `eebus/lpc_Betriebszustand` und `eebus/lpp_Betriebszustand` für Visualisierung, Diagnose und ggf. Failsafe-Benachrichtigungen ergänzen, sobald eine Steuerbox vorhanden ist. Bis dahin sind die bestehenden Abonnements ausreichend für die bisherige Statusanzeige.
+- [ ] Vor jeder aktiven EEBUS-Anlagenregelung die Loxone-Grenzwertauswertung prüfen: `-2` ist ungültig, `-1` bedeutet keine externe Begrenzung, `0` ist ein aktives Null-Watt-Limit und positive Werte sind Leistungsgrenzen. Diese Fälle dürfen nicht pauschal zusammengefasst werden. MQTT-Verfügbarkeit, Lebenszeichen, Gültigkeit und sichere Ausfalllogik separat berücksichtigen. Tatsächliche Umsetzung an der Anlage nachweisen.
+- [ ] JSON-Zustandsanzeige vereinheitlichen: Vor Betriebsbereitschaft ist `betriebszustand` im JSON leer, die beiden Einzel-Topics zeigen bereits `NOT_READY`.
+- [ ] MGCP (Monitoring of Grid Connection Point) als zukünftigen EEBUS-Use-Case prüfen und implementieren; gehört noch nicht zum Funktionsumfang.
+- [ ] Sicherheitsprüfung des Release-Builds und abschließende Abnahme; anschließend Veröffentlichung als Pre-release entsprechend der [Releaseanleitung](Beta-veroeffentlichen.md).
+
+Die bisherige lokale Erprobung ist kein Nachweis der Konformität nach § 14a EnWG oder der erfolgreichen Steuerung einer PV-/Speicheranlage durch eine reale Steuerbox.
 
 ## Einstieg
 
