@@ -153,12 +153,25 @@ func (b *bridge) runSHIP(ctx context.Context, certificate tls.Certificate) {
 		case <-ticker.C:
 		}
 	}
+	b.startControl(time.Now())
 	b.mu.Lock()
 	b.shipStatus = "Aktiv"
 	b.mu.Unlock()
 	b.report("SHIP gestartet, mDNS auf %s, TCP-Port %d", b.cfg.Interface, b.cfg.ShipPort)
-	<-ctx.Done()
-	b.ship.Shutdown()
+	// Advance both state machines and synchronize SPINE even without MQTT
+	// clients or an open administration page.
+	controlTick := time.NewTicker(time.Second)
+	defer controlTick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			b.ship.Shutdown()
+			return
+		case <-controlTick.C:
+			b.reconcileSPINE(false)
+			b.reconcileSPINE(true)
+		}
+	}
 }
 
 func cgiHandler(path string) http.Handler {

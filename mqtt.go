@@ -117,6 +117,13 @@ func bit(value bool) string {
 	return "0"
 }
 
+func mqttOperatingState(state operatingState) string {
+	if state == "" {
+		return "NOT_READY"
+	}
+	return string(state)
+}
+
 func publications(state snapshot) []publication {
 	data, _ := json.Marshal(state)
 	return []publication{
@@ -124,6 +131,8 @@ func publications(state snapshot) []publication {
 		{"lpp_Einspeiselimit", effectiveWatts(state.LPP), false},
 		{"lpc_ErsatzwertAktiv", bit(state.LPC.Fallback), false},
 		{"lpp_ErsatzwertAktiv", bit(state.LPP.Fallback), false},
+		{"lpc_Betriebszustand", mqttOperatingState(state.LPC.OperatingState), false},
+		{"lpp_Betriebszustand", mqttOperatingState(state.LPP.OperatingState), false},
 		{"ship_Verbunden", bit(state.Connected), false},
 		{"eebus_Kommunikation_OK", bit(state.CommunicationOK), false},
 		{"status", string(data), false},
@@ -215,7 +224,8 @@ func (b *bridge) runMQTT(ctx context.Context) {
 			now := time.Now()
 			state := b.state(now)
 			key := effectiveWatts(state.LPC) + "/" + state.LPC.Reason + "/" + effectiveWatts(state.LPP) + "/" + state.LPP.Reason +
-				"/" + bit(state.Connected) + bit(state.CommunicationOK)
+				"/" + bit(state.Connected) + bit(state.CommunicationOK) + bit(state.LPC.CommunicationOK) + bit(state.LPP.CommunicationOK) +
+				"/" + string(state.LPC.OperatingState) + "/" + string(state.LPP.OperatingState)
 			if connectedBefore && key == last && now.Before(next) {
 				continue
 			}

@@ -81,6 +81,16 @@ def main():
             "scripts/package_release.py",
         )
     ]
+    # The migration changes the distributed upstream components. Do not
+    # produce an installer using only the previous Enbility license bundle.
+    for module in (
+        "github.com_evcc-io_eebus-go@v1.0.1",
+        "github.com_evcc-io_ship-go@v1.0.0",
+        "github.com_evcc-io_spine-go@v1.0.1",
+        "github.com_evcc-io_zeroconf_v3@v3.1.0",
+    ):
+        if not (ROOT / "licenses" / module / "LICENSE").is_file():
+            parser.error("release license review pending: " + module)
     licenses = sorted(p for p in (ROOT / "licenses").rglob("*") if p.is_file())
     if not licenses:
         parser.error("license files are missing")

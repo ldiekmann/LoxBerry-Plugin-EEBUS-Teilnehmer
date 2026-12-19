@@ -6,42 +6,36 @@ import (
 	"testing"
 )
 
-func TestHeartbeatConfigValidation(t *testing.T) {
+func TestFailsafeConfigValidation(t *testing.T) {
 	for _, tc := range []struct {
-		seconds int
-		valid   bool
+		hours int
+		valid bool
 	}{
 		{0, false},
-		{9, false},
-		{10, true},
-		{60, true},
-		{120, true},
-		{121, false},
-		{3600, false},
+		{1, false},
+		{2, true},
+		{12, true},
+		{24, true},
+		{25, false},
 	} {
 		c := defaults()
-		c.HeartbeatSeconds = tc.seconds
+		c.FailsafeHours = tc.hours
 		if got := c.validate() == nil; got != tc.valid {
-			t.Errorf("HeartbeatSeconds=%d: valid=%t, want %t",
-				tc.seconds, got, tc.valid)
+			t.Errorf("FailsafeHours=%d: valid=%t, want %t", tc.hours, got, tc.valid)
 		}
 	}
 }
 
-func TestLegacyHeartbeatConfigMigration(t *testing.T) {
+func TestLegacyConfigMigration(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
-
-	if err := os.WriteFile(path, []byte(`{"HeartbeatSeconds":3600}`), 0600); err != nil {
+	if err := os.WriteFile(path, []byte(`{"HeartbeatSeconds":3600,"MaxLimitSeconds":7200,"FallbackLPC":4200,"FallbackLPP":-1,"Topic":"test/eebus"}`), 0600); err != nil {
 		t.Fatal(err)
 	}
-
 	c, err := loadConfig(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	if c.HeartbeatSeconds != maxHeartbeatSeconds {
-		t.Fatalf("HeartbeatSeconds=%d, want %d",
-			c.HeartbeatSeconds, maxHeartbeatSeconds)
+	if c.FailsafeHours != 2 || c.FallbackLPC != 4200 || c.FallbackLPP != -1 || c.Topic != "test/eebus" || c.fallbackConfigured() {
+		t.Fatalf("legacy values changed or missing fallback accepted: %+v", c)
 	}
 }

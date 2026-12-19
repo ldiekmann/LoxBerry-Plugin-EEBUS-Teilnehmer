@@ -182,7 +182,7 @@ func (b *bridge) runJournal(ctx context.Context) {
 			active := false
 			for i, limit := range [...]limitView{state.LPC, state.LPP} {
 				direction := [...]string{"LPC", "LPP"}[i]
-				key := effectiveWatts(limit) + "/" + limit.Reason
+				key := effectiveWatts(limit) + "/" + limit.Reason + "/" + string(limit.OperatingState)
 				if key != previous[i] {
 					r := journalRecord{at: now, direction: direction, event: "wirksame_vorgabe",
 						state: limit.Reason, peer: state.PeerSKI}

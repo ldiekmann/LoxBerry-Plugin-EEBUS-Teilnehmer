@@ -33,9 +33,13 @@ func TestMQTTLoopback(t *testing.T) {
 	cfg.Topic = "test/eebus"
 	cfg.User, cfg.Password = "tester", "fixture"
 	cfg.Enabled, cfg.PeerSKI = true, strings.Repeat("b", 40)
+	cfg.FallbackLPC, cfg.FallbackLPP = 4200, 0
 	now := time.Now()
 	j := &journal{path: filepath.Join(t.TempDir(), journalName)}
-	b := &bridge{journal: j, cfg: cfg, ski: strings.Repeat("a", 40), connected: true, lastLPCSignal: now, lastLPPSignal: now}
+	b := &bridge{journal: j, cfg: cfg, ski: strings.Repeat("a", 40), connected: true}
+	b.startControl(now)
+	b.heartbeat(cfg.PeerSKI, now, false)
+	b.heartbeat(cfg.PeerSKI, now, true)
 	b.setLimit(cfg.PeerSKI, now, false, ucapi.LoadLimit{Value: 4200, IsActive: true})
 	b.setLimit(cfg.PeerSKI, now, true, ucapi.LoadLimit{Value: -1250.75, IsActive: true})
 
@@ -160,7 +164,8 @@ func checkBroker(listener net.Listener, cfg config, cancel context.CancelFunc) e
 					data[cfg.Topic+"/mqtt_Verfuegbar"] != "1" || !state.LPP.Active || *state.LPP.SPINEWatts != -1250.75 {
 					return fmt.Errorf("unexpected broker payloads: %v", data)
 				}
-				if len(data) != 9 || data[cfg.Topic+"/lpc_ErsatzwertAktiv"] != "0" ||
+				if len(data) != 11 || data[cfg.Topic+"/lpc_Betriebszustand"] != "LIMITED" ||
+					data[cfg.Topic+"/lpp_Betriebszustand"] != "LIMITED" || data[cfg.Topic+"/lpc_ErsatzwertAktiv"] != "0" ||
 					data[cfg.Topic+"/lpp_ErsatzwertAktiv"] != "0" || data[cfg.Topic+"/ship_Verbunden"] != "1" ||
 					data[cfg.Topic+"/eebus_Kommunikation_OK"] != "1" {
 					return fmt.Errorf("unexpected MQTT topics: %v", data)

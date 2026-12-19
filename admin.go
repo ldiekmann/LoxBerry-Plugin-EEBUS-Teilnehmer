@@ -81,6 +81,22 @@ func displayReason(reason string) string {
 		return "Limit abgelaufen"
 	case "warte_auf_limit":
 		return "Warte auf erstes Limit"
+	case "ersatzwerte_fehlen":
+		return "Beide Ersatzwerte müssen festgelegt werden"
+	case "dienst_nicht_bereit":
+		return "Warte auf SHIP-Start"
+	case "spine_sync_ausstehend":
+		return "Warte auf SPINE-Deaktivierung"
+	case "spine_bestaetigung_fehlt":
+		return "SPINE-Schreibbestätigung fehlt – Vorgabe ungültig"
+	case "initialisierung":
+		return "Initialisierung – Ersatzwert"
+	case "failsafe":
+		return "Failsafe – Ersatzwert"
+	case "freigabe_kontrolliert":
+		return "Keine aktive EEBUS-Vorgabe (kontrolliert)"
+	case "freigabe_autonom":
+		return "Keine aktive EEBUS-Vorgabe (autonom)"
 	case "eebus":
 		return "EEBUS"
 	default:
@@ -275,7 +291,7 @@ func (a *admin) save(r *http.Request) error {
 			target *int
 		}{
 			{"ship_port", &c.ShipPort}, {"nominal_lpc", &c.NominalLPC}, {"nominal_lpp", &c.NominalLPP},
-			{"heartbeat", &c.HeartbeatSeconds}, {"max_age", &c.MaxLimitSeconds}, {"fallback_lpc", &c.FallbackLPC}, {"fallback_lpp", &c.FallbackLPP},
+			{"failsafe_hours", &c.FailsafeHours}, {"fallback_lpc", &c.FallbackLPC}, {"fallback_lpp", &c.FallbackLPP},
 		}
 		for _, field := range fields {
 			number, err := strconv.Atoi(value(field.name))

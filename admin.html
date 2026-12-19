@@ -227,12 +227,11 @@ footer { color: var(--muted); }
         <div class="grid">
           <label>Nennleistung Bezug (W)<input name="nominal_lpc" type="number" min="1" required value="{{.C.NominalLPC}}"></label>
           <label>Nennleistung Einspeisung (W)<input name="nominal_lpp" type="number" min="1" required value="{{.C.NominalLPP}}"></label>
-          <label>Heartbeat-Timeout (10–120 s)<input name="heartbeat" type="number" min="10" max="120" required value="{{.C.HeartbeatSeconds}}"></label>
-          <label>Maximale Limitgültigkeit (s)<input name="max_age" type="number" min="10" max="86400" required value="{{.C.MaxLimitSeconds}}"></label>
+          <label>Failsafe-Mindestdauer (h)<input name="failsafe_hours" type="number" min="2" max="24" required value="{{.C.FailsafeHours}}"></label>
           <label>Ersatzwert Bezug (W)<input name="fallback_lpc" type="number" min="-1" required value="{{.C.FallbackLPC}}"></label>
           <label>Ersatzwert Einspeisung (W)<input name="fallback_lpp" type="number" min="-1" required value="{{.C.FallbackLPP}}"></label>
         </div>
-        <p class="hint">-1 deaktiviert den jeweiligen Ersatzwert. 0 W ist ein aktives Limit.</p>
+        <p class="hint">Heartbeat-Timeout: 120 s. -1 bedeutet nicht festgelegt (SHIP startet erst mit beiden Ersatzwerten). 0 W ist ein aktives Limit. Die Ersatzwerte müssen zur Anlage passen.</p>
       </fieldset>
       <fieldset class="inset">
         <legend>MQTT</legend>
@@ -306,6 +305,8 @@ footer { color: var(--muted); }
 {{else}}Noch keine Meldungen.{{end}}{{end}}
 {{define "limit"}}<dl>
 <dt>Effektives Limit</dt><dd class="value">{{if .Valid}}{{if .Active}}{{watts .LimitW}} W{{if .Fallback}} · Ersatzwert{{end}}{{else}}Freigegeben{{end}}{{else}}Ungültig{{end}}</dd>
-<dt>Grund</dt><dd>{{reason .Reason}}</dd>
-<dt>Empfangen / gültig bis</dt><dd>{{stamp .Received}} / {{stamp .Expires}}</dd>
+<dt>Betriebszustand</dt><dd>{{if .OperatingState}}{{.OperatingState}}{{else}}Nicht bereit{{end}}</dd>
+<dt>Heartbeat</dt><dd>{{if .CommunicationOK}}OK{{else}}Nicht bestätigt{{end}} · {{stamp .LastHeartbeat}}</dd>
+<dt>Grund</dt><dd>{{reason .Reason}}{{if .SPINESyncPending}} · SPINE-Synchronisierung ausstehend{{end}}</dd>
+<dt>Letzte Vorgabe / Ablauf</dt><dd>{{stamp .Received}} / {{stamp .Expires}}</dd>
 </dl>{{end}}

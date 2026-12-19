@@ -4,6 +4,10 @@ Das Plugin empfängt und quittiert LPC- und LPP-Vorgaben einer gekoppelten EEBUS
 
 Diese Beta ist für Erprobung vorgesehen. Die Interoperabilität mit einer realen FNN-Steuerbox und die Konformität nach § 14a EnWG sind offen.
 
+## Entwicklung von 0.1.13-beta (noch kein Release)
+
+Der Entwicklungsbranch verwendet den evcc-Stack, getrennte LPC-/LPP-Zustandsautomaten und einen festen EEBUS-Heartbeat-Timeout von 120 s. Der Paketbau und eine Veröffentlichung folgen erst nach Gesamttest, Lizenzabgleich und Praxistest. Die neuen Zustände und das abweichende Verhalten bei Ausfällen sind in der [Installationsanleitung](Installation-Beta.md#entwicklung-013-beta) beschrieben.
+
 ## Einstieg
 
 - Zielplattform ist LoxBerry 4 mit systemd unter Linux ARM64 (`aarch64`), beispielsweise auf Raspberry Pi 5. Verwende eine LoxBerry-Version mit korrigierter Architekturprüfung, mindestens 4.0.0.15.

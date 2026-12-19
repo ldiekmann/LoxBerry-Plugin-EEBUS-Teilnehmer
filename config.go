@@ -21,29 +21,27 @@ import (
 )
 
 const maxWatts = 10000000
-const maxHeartbeatSeconds = 120
 const version = "0.1.12-beta"
 
 type config struct {
-	Enabled          bool
-	Interface        string
-	ShipPort         int
-	PeerSKI          string
-	NominalLPC       int
-	NominalLPP       int
-	HeartbeatSeconds int
-	MaxLimitSeconds  int
-	FallbackLPC      int
-	FallbackLPP      int
-	Broker           string
-	Topic            string
-	User             string
-	Password         string
+	Enabled       bool
+	Interface     string
+	ShipPort      int
+	PeerSKI       string
+	NominalLPC    int
+	NominalLPP    int
+	FailsafeHours int
+	FallbackLPC   int
+	FallbackLPP   int
+	Broker        string
+	Topic         string
+	User          string
+	Password      string
 }
 
 func defaults() config {
 	return config{ShipPort: 4712, NominalLPC: 32000, NominalLPP: 10000,
-		HeartbeatSeconds: maxHeartbeatSeconds, MaxLimitSeconds: 7200, FallbackLPC: -1,
+		FailsafeHours: 2, FallbackLPC: -1,
 		FallbackLPP: -1, Topic: "eebus"}
 }
 
@@ -68,11 +66,11 @@ func (c config) validate() error {
 	if c.NominalLPC < 1 || c.NominalLPP < 1 || c.NominalLPC > maxWatts || c.NominalLPP > maxWatts {
 		return errors.New("Nennleistungen müssen zwischen 1 und 10.000.000 W liegen.")
 	}
-	if c.HeartbeatSeconds < 10 || c.HeartbeatSeconds > maxHeartbeatSeconds || c.MaxLimitSeconds < 10 || c.MaxLimitSeconds > 86400 {
-		return errors.New("Heartbeat-Timeout 10–120 s. Maximale Limitgültigkeit 10–86400 s.")
+	if c.FailsafeHours < 2 || c.FailsafeHours > 24 {
+		return errors.New("Failsafe-Mindestdauer muss zwischen 2 und 24 Stunden liegen.")
 	}
 	if c.FallbackLPC < -1 || c.FallbackLPC > c.NominalLPC || c.FallbackLPP < -1 || c.FallbackLPP > c.NominalLPP {
-		return errors.New("Ersatzwerte müssen zwischen 0 W und der jeweiligen Nennleistung liegen. -1 deaktiviert den Ersatzwert.")
+		return errors.New("Ersatzwerte müssen zwischen 0 W und der jeweiligen Nennleistung liegen. -1 bedeutet nicht festgelegt; SHIP startet erst mit zwei festgelegten Ersatzwerten.")
 	}
 	if len(c.Topic) > 160 || !topicPattern.MatchString(c.Topic) {
 		return errors.New("Topic-Präfix: Buchstaben, Ziffern, Bindestrich, Unterstrich und Schrägstrich zwischen Segmenten.")
@@ -91,6 +89,11 @@ func (c config) validate() error {
 	return nil
 }
 
+// Missing legacy fallback values must not silently become 0 W on SPINE.
+func (c config) fallbackConfigured() bool {
+	return c.FallbackLPC >= 0 && c.FallbackLPP >= 0
+}
+
 func loadConfig(path string) (config, error) {
 	c := defaults()
 	raw, err := os.ReadFile(path)
@@ -103,10 +106,7 @@ func loadConfig(path string) (config, error) {
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return c, err
 	}
-	// Keep configurations from older plugin versions compatible.
-	if c.HeartbeatSeconds > maxHeartbeatSeconds {
-		c.HeartbeatSeconds = maxHeartbeatSeconds
-	}
+	// Removed legacy heartbeat and max-age fields are ignored by json.Unmarshal.
 	return c, c.validate()
 }
 

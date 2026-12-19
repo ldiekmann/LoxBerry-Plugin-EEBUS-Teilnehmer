@@ -26,6 +26,20 @@ Im sichtbaren Browser-Tab ruft das Adminpanel alle fünf Sekunden per AJAX den E
 
 Die Aktualisierung tauscht gezielt die Live-Anzeigen aus. Eingaben in den Einstellungen und im SKI-Feld bleiben erhalten. **Letzte erfolgreiche Aktualisierung** zeigt den Zeitpunkt des zuletzt geladenen Status. Die Zeitstempel an den EMS-Messwerten zeigen weiterhin deren tatsächlichen letzten Empfang. Bei einem Kommunikationsfehler erscheint eine Meldung und der zuletzt geladene Stand bleibt sichtbar. Ein erfolgreicher Folgeabruf entfernt die Meldung. Das Speichern der Konfiguration und die Kopplung lösen weiterhin den gewohnten Dienstneustart aus.
 
+## Entwicklung 0.1.13-beta
+
+**Nur für Tests ohne aktive Anlagenregelung.** Die folgenden Änderungen gelten für den Entwicklungsbranch, nicht für das veröffentlichte 0.1.12-Archiv.
+
+- LPC und LPP haben getrennte Zustände: `INIT`, `LIMITED`, `UNLIMITED_CONTROLLED`, `FAILSAFE`, `UNLIMITED_AUTONOMOUS`. Ohne SHIP-Start oder Gegenstelle ist der Zustand nicht bereit.
+- Die beiden Ersatzwerte müssen bewusst für die Anlage festgelegt werden. Der bisherige Konfigurationswert `-1` bleibt beim Upgrade unverändert, blockiert aber den SHIP-Dienst, bis beide Werte angegeben sind. Es gibt keine automatische Umwandlung in 0 W.
+- Der feste Heartbeat-Timeout beträgt 120 s; die Wiederaufnahme in INIT/FAILSAFE/AUTONOMOUS verlangt Heartbeat und anschließende Vorgabe innerhalb 60 s. Eine SHIP-Trennung macht das Kommunikationssignal sofort ungültig, setzt aber die Protokollfrist nicht vorzeitig zurück. Erneute Schreibzugriffe erfordern einen frischen Heartbeat.
+- Die bisherige lokale maximale Limitgültigkeit entfällt. Eine Vorgabe ohne Dauer läuft nicht durch ein lokales Zeitlimit ab. Bei vorgegebener Dauer und gültigem Heartbeat wird nach Ablauf keine externe EEBUS-Begrenzung mehr wirksam. Die SPINE-Deaktivierung muss vor Ausgabe einer Freigabe bestätigt sein.
+- INIT und FAILSAFE verwenden den konfigurierten Ersatzwert. Die Failsafe-Mindestdauer ist gemeinsam für beide Richtungen mit 2 bis 24 h einstellbar (bei älteren Konfigurationen: 2 h). Die vorgesehenen optionalen autonomen Übergänge nach 120 s in INIT bzw. nach Mindestdauer im FAILSAFE sind Entwicklungsentscheidungen. Diese dürfen nur nach Prüfung der konkreten Anlagen- und Netzbetreiberanforderungen als Anlagenfreigabe ausgewertet werden.
+- Ein Heartbeat allein hebt FAILSAFE vor Ende der Mindestdauer nicht auf. Eine nicht bestätigte SPINE-Schreiboperation ergibt `-2` bis zu einer erneut bestätigten Anweisung. Die interne Callback-Frist von fünf Sekunden dient der Erkennung fehlender Bibliotheksbestätigungen, nicht der Protokoll-Zeitsteuerung.
+- Die MQTT-Zahlenwerte bleiben `-2` (ungültig), `-1` (keine externe EEBUS-Begrenzung), `0` (aktives Null-Watt-Limit) und positive Wattwerte. `-1` ist **keine** Aufhebung vertraglicher oder lokaler Leistungsgrenzen. Die EMS-Ausfalllogik muss separat geprüft werden.
+- Neue nicht-retained Topic-Suffixe: `lpc_Betriebszustand` und `lpp_Betriebszustand` (Text, zusätzlich `NOT_READY` vor Betriebsbereitschaft). Bei expliziten MQTT-ACLs beide Ausgänge erlauben. Im JSON-Status stehen je Richtung auch `betriebszustand`, `zustand_seit`, `heartbeat_am`, `kommunikation_ok` und `spine_sync_ausstehend`.
+- Die SPINE-Quittierung/Eingangsbestätigung, MQTT-Übertragung und tatsächliche Umsetzung durch Loxone bzw. Huawei bleiben getrennte Ebenen. MGCP, Rückmeldung des tatsächlich eingehaltenen Netzanschlusspunkt-Limits, vollständige EEBUS-Interoperabilität und regulatorische Eignung sind noch zu prüfen.
+
 ## MQTT-Vertrag
 
 Die Bridge veröffentlicht mit QoS 1 unter dem konfigurierten Präfix (Standard `eebus`).

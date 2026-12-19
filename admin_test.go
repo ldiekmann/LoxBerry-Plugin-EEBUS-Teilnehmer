@@ -20,13 +20,17 @@ func TestAdminStatusReturnsLiveFragments(t *testing.T) {
 	cfg.PeerSKI = strings.Repeat("b", 40)
 	cfg.Broker = "ssl://broker.example:8883"
 	cfg.Password = "never-render-this"
+	cfg.FallbackLPC, cfg.FallbackLPP = 4200, 0
 	now := time.Now()
-	b := &bridge{cfg: cfg, ski: strings.Repeat("a", 40), connected: true, lastLPCSignal: now, lastLPPSignal: now,
+	b := &bridge{cfg: cfg, ski: strings.Repeat("a", 40), connected: true,
 		shipStatus: "Aktiv", mqttStatus: "Verbunden", emsStatus: "Abonniert",
 		discovered: []shipapi.RemoteMdnsService{{Name: "Werkzeug <Test>"}},
 		lines:      []string{"Neuer Protokolleintrag"}}
-	b.lpc = recordLimit(now, ucapi.LoadLimit{Value: 4200, IsActive: true}, time.Minute)
-	b.lpp = recordLimit(now, ucapi.LoadLimit{Value: 0, IsActive: true}, time.Minute)
+	b.startControl(now)
+	b.heartbeat(cfg.PeerSKI, now, false)
+	b.heartbeat(cfg.PeerSKI, now, true)
+	b.setLimit(cfg.PeerSKI, now, false, ucapi.LoadLimit{Value: 4200, IsActive: true, Duration: time.Minute})
+	b.setLimit(cfg.PeerSKI, now, true, ucapi.LoadLimit{Value: 0, IsActive: true, Duration: time.Minute})
 	b.ems[0] = emsValue{Watts: 1500, Received: now}
 	handler := newAdmin(b, "", make(chan struct{}), nil)
 
@@ -48,7 +52,7 @@ func TestAdminStatusReturnsLiveFragments(t *testing.T) {
 		t.Fatalf("incomplete status metadata: %s", w.Body)
 	}
 	for _, check := range []struct{ fragment, value string }{
-		{"status", "4200 W"}, {"status", "0 W"}, {"status", "EEBUS-Kommunikation"},
+		{"status", "LIMITED"}, {"status", "4200 W"}, {"status", "0 W"}, {"status", "EEBUS-Kommunikation"},
 		{"ems", "1500 W"}, {"ems", "Abonniert"}, {"paired-peer", cfg.PeerSKI},
 		{"unpair", `value="unpair"`}, {"discovery", "Werkzeug &lt;Test&gt;"},
 		{"log-lines", "Neuer Protokolleintrag"}, {"journal-health", "Regelprotokoll"},
@@ -112,8 +116,12 @@ func TestAdminShowsActiveZero(t *testing.T) {
 	cfg := defaults()
 	cfg.Enabled = true
 	cfg.PeerSKI = strings.Repeat("a", 40)
+	cfg.FallbackLPC, cfg.FallbackLPP = 4200, 0
 	now := time.Now()
-	b := &bridge{cfg: cfg, connected: true, lastLPCSignal: now, lastLPPSignal: now}
+	b := &bridge{cfg: cfg, connected: true}
+	b.startControl(now)
+	b.heartbeat(cfg.PeerSKI, now, false)
+	b.heartbeat(cfg.PeerSKI, now, true)
 	b.setLimit(cfg.PeerSKI, now, true, ucapi.LoadLimit{Value: 0, IsActive: true})
 	rec := httptest.NewRecorder()
 	newAdmin(b, "", make(chan struct{}), nil).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))

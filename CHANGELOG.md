@@ -1,5 +1,13 @@
 # Änderungen
 
+## Entwicklung 0.1.13 Beta (unveröffentlicht)
+
+- Migration der EEBUS-Abhängigkeiten auf evcc eebus-go 1.0.1, ship-go 1.0.0 und spine-go 1.0.1; Versionsanzeige im LoxBerry-Kopf.
+- LPC/LPP-Zustandsautomaten in die Bridge integriert; getrennte Heartbeats, Protokoll-Limitdauer, Initialisierung/Failsafe und SPINE-Schreibbestätigung.
+- Beide Ersatzwerte müssen ausdrücklich konfiguriert werden, keine implizite Null-Watt-Konfiguration. Gemeinsame Failsafe-Mindestdauer 2–24 Stunden.
+- Neue Zustandsanzeigen in Adminpanel und MQTT; bisherige Zahlencodierung der Limits unverändert.
+- Abnahme, Build und Lizenzabgleich stehen noch aus.
+
 ## 0.1.12 Beta · 2026-12-07
 
 - Die Adminseite ruft Live-Status, Messwerte, Geräteliste und Protokollvorschau alle fünf Sekunden per AJAX ab. Der manuelle Abruf bleibt verfügbar. Ungespeicherte Eingaben bleiben erhalten. Die Seite zeigt den letzten erfolgreichen Abruf und Kommunikationsfehler. Hintergrund-Tabs pausieren, automatische und manuelle Abrufe überschneiden sich nicht.

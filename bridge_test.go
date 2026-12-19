@@ -55,40 +55,50 @@ func TestLimitLifecycle(t *testing.T) {
 	cfg := defaults()
 	cfg.Enabled = true
 	cfg.PeerSKI = "0123456789abcdef0123456789abcdef01234567"
-	cfg.HeartbeatSeconds = 10
-	cfg.FallbackLPP = 400
-	b := &bridge{cfg: cfg, connected: true, lastLPCSignal: now, lastLPPSignal: now}
+	cfg.FallbackLPC, cfg.FallbackLPP = 5000, 400
+	b := &bridge{cfg: cfg, connected: true}
+	b.startControl(now)
+	b.heartbeat(cfg.PeerSKI, now, false)
+	b.heartbeat(cfg.PeerSKI, now, true)
 	b.setLimit("unknown", now, false, ucapi.LoadLimit{Value: 1, IsActive: true})
-	if got := effectiveWatts(b.state(now).LPC); got != "-2" {
-		t.Fatalf("untrusted source was accepted: %s", got)
+	if got := b.state(now).LPC; got.OperatingState != stateInit || effectiveWatts(got) != "5000" {
+		t.Fatalf("untrusted source was accepted: %+v", got)
 	}
 	b.setLimit(cfg.PeerSKI, now, false, ucapi.LoadLimit{Value: 4200, IsActive: true, Duration: 2 * time.Second})
 	b.setLimit(cfg.PeerSKI, now, true, ucapi.LoadLimit{Value: 0, IsActive: true})
 	state := b.state(now.Add(time.Second))
-	if effectiveWatts(state.LPC) != "4200" || effectiveWatts(state.LPP) != "0" {
+	if effectiveWatts(state.LPC) != "4200" || effectiveWatts(state.LPP) != "0" ||
+		state.LPC.OperatingState != stateLimited || state.LPP.OperatingState != stateLimited {
 		t.Fatalf("unexpected active limit: %+v", state)
 	}
 	state = b.state(now.Add(2 * time.Second))
-	if state.LPC.Reason != "limit_abgelaufen" || effectiveWatts(state.LPC) != "-2" {
-		t.Fatalf("limit did not expire: %+v", state.LPC)
+	if state.LPC.OperatingState != stateUnlimitedControlled || effectiveWatts(state.LPC) != "-1" ||
+		effectiveWatts(state.LPP) != "0" {
+		t.Fatalf("limit did not expire independently: %+v", state)
 	}
-	state = b.state(now.Add(11 * time.Second))
-	if state.CommunicationOK || state.LPP.Reason != "lebenszeichen_ausgeblieben" || effectiveWatts(state.LPP) != "400" {
+	state = b.state(now.Add(protocolHeartbeatTimeout))
+	if state.CommunicationOK || state.LPP.OperatingState != stateFailsafe || effectiveWatts(state.LPP) != "400" {
 		t.Fatalf("unexpected timeout: %+v", state)
 	}
-	b.heartbeat(cfg.PeerSKI, now.Add(12*time.Second), false)
-	b.heartbeat(cfg.PeerSKI, now.Add(12*time.Second), true)
-	state = b.state(now.Add(12 * time.Second))
-	if !state.CommunicationOK || !state.LPP.Fallback || state.LPP.Reason != "warte_auf_limit" {
+	recovery := now.Add(protocolHeartbeatTimeout + time.Second)
+	b.heartbeat(cfg.PeerSKI, recovery, false)
+	b.heartbeat(cfg.PeerSKI, recovery, true)
+	state = b.state(recovery)
+	if !state.CommunicationOK || !state.LPP.Fallback || state.LPP.OperatingState != stateFailsafe {
 		t.Fatalf("stale limit resurrected: %+v", state)
 	}
-	b.setLimit(cfg.PeerSKI, now.Add(13*time.Second), true, ucapi.LoadLimit{Value: -1200, IsActive: false})
-	if got := effectiveWatts(b.state(now.Add(13 * time.Second)).LPP); got != "-1" {
+	b.setLimit(cfg.PeerSKI, recovery.Add(time.Second), true, ucapi.LoadLimit{Value: -1200, IsActive: false})
+	if got := effectiveWatts(b.state(recovery.Add(time.Second)).LPP); got != "-1" {
 		t.Fatalf("explicit release was not preserved: %s", got)
 	}
 	b.RemoteServiceDisconnected(nil, shipapi.NewServiceIdentity(cfg.PeerSKI, "", ""))
-	if got := b.state(now.Add(14 * time.Second)); !got.LPP.Fallback || got.LPP.Reason != "getrennt" {
-		t.Fatalf("unexpected disconnect state: %+v", got)
+	if got := b.state(recovery.Add(2 * time.Second)); got.CommunicationOK ||
+		got.LPP.OperatingState != stateUnlimitedControlled {
+		t.Fatalf("disconnect must not reset protocol deadline: %+v", got)
+	}
+	if got := b.state(recovery.Add(protocolHeartbeatTimeout)); !got.LPP.Fallback ||
+		got.LPP.OperatingState != stateFailsafe {
+		t.Fatalf("disconnect did not enter failsafe at heartbeat deadline: %+v", got)
 	}
 }
 
@@ -111,10 +121,12 @@ func TestSPINELimitsFromGridGuard(t *testing.T) {
 
 	cfg := defaults()
 	cfg.Enabled, cfg.PeerSKI, cfg.Interface = true, egSKI, "unused-in-memory"
+	cfg.FallbackLPC, cfg.FallbackLPP = 4200, 0
 	b := &bridge{cfg: cfg, ski: emsSKI}
 	if err := b.prepareSHIP(emsCert); err != nil {
 		t.Fatal(err)
 	}
+	b.startControl(time.Now())
 	b.RemoteServiceConnected(b.ship, shipapi.NewServiceIdentity(egSKI, "", ""))
 
 	wire, err := api.NewConfiguration("Test", "Test", "GridGuard", "1",
@@ -216,5 +228,29 @@ func TestSPINELimitsFromGridGuard(t *testing.T) {
 		if time.Now().After(deadline) {
 			t.Fatalf("limits missing after acknowledgement: %+v", got)
 		}
+	}
+
+	// Advance logical time beyond both 60-second instructions, but before
+	// heartbeat timeout. SPINE must also report the instructions inactive.
+	expired := b.state(time.Now().Add(61 * time.Second))
+	if expired.LPC.OperatingState != stateUnlimitedControlled || expired.LPP.OperatingState != stateUnlimitedControlled {
+		t.Fatalf("unexpected state after limit expiry: %+v", expired)
+	}
+	if expired.LPC.Valid || expired.LPP.Valid {
+		t.Fatalf("release before SPINE readback was verified: %+v", expired)
+	}
+	b.reconcileSPINE(false)
+	b.reconcileSPINE(true)
+	lpc, err := b.csLPC.ConsumptionLimit()
+	if err != nil || lpc.IsActive {
+		t.Fatalf("expired LPC remains active on SPINE: %+v (%v)", lpc, err)
+	}
+	lpp, err := b.csLPP.ProductionLimit()
+	if err != nil || lpp.IsActive {
+		t.Fatalf("expired LPP remains active on SPINE: %+v (%v)", lpp, err)
+	}
+	got := b.state(time.Now())
+	if effectiveWatts(got.LPC) != "-1" || effectiveWatts(got.LPP) != "-1" {
+		t.Fatalf("release missing after verified SPINE deactivation: %+v", got)
 	}
 }
