@@ -28,7 +28,8 @@ type bridge struct {
 	ski                    string
 	mu                     sync.Mutex
 	connected              bool
-	lastSignal             time.Time
+	lastLPCSignal          time.Time
+	lastLPPSignal          time.Time
 	lpc, lpp               receivedLimit
 	pairState              string
 	discovered             []shipapi.RemoteMdnsService
@@ -119,7 +120,7 @@ func (b *bridge) onLPC(ski string, _ spineapi.DeviceRemoteInterface, _ spineapi.
 			b.csLPC.ApproveOrDenyDeviceConfiguration(counter, false, "Local failsafe configuration is read-only")
 		}
 	case cslpc.DataUpdateHeartbeat:
-		b.heartbeat(ski, time.Now())
+		b.heartbeat(ski, time.Now(), false)
 	case cslpc.DataUpdateLimit:
 		limit, err := b.csLPC.ConsumptionLimit()
 		if err == nil {
@@ -139,7 +140,7 @@ func (b *bridge) onLPP(ski string, _ spineapi.DeviceRemoteInterface, _ spineapi.
 			b.csLPP.ApproveOrDenyDeviceConfiguration(counter, false, "Local failsafe configuration is read-only")
 		}
 	case cslpp.DataUpdateHeartbeat:
-		b.heartbeat(ski, time.Now())
+		b.heartbeat(ski, time.Now(), true)
 	case cslpp.DataUpdateLimit:
 		limit, err := b.csLPP.ProductionLimit()
 		if err == nil {
@@ -148,17 +149,21 @@ func (b *bridge) onLPP(ski string, _ spineapi.DeviceRemoteInterface, _ spineapi.
 	}
 }
 
-func (b *bridge) heartbeat(ski string, now time.Time) {
+func (b *bridge) heartbeat(ski string, now time.Time, production bool) {
 	if !b.authorized(ski) {
 		return
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	if b.connected {
-		if communicationReason(b.cfg, now, true, b.lastSignal) != "" {
-			b.lpc, b.lpp = receivedLimit{}, receivedLimit{}
+		signal, target := &b.lastLPCSignal, &b.lpc
+		if production {
+			signal, target = &b.lastLPPSignal, &b.lpp
 		}
-		b.lastSignal = now
+		if !signal.IsZero() && communicationReason(b.cfg, now, true, *signal) != "" {
+			*target = receivedLimit{}
+		}
+		*signal = now
 	}
 }
 
@@ -167,7 +172,7 @@ func (b *bridge) setLimit(ski string, now time.Time, production bool, limit ucap
 		return
 	}
 	b.mu.Lock()
-	if communicationReason(b.cfg, now, b.connected, b.lastSignal) != "" {
+	if !b.cfg.Enabled || !b.connected {
 		b.mu.Unlock()
 		return
 	}
@@ -210,12 +215,37 @@ func (b *bridge) state(now time.Time) snapshot {
 	return b.stateLocked(now)
 }
 
+// communicationReasonLocked requires b.mu to be held.
+func (b *bridge) communicationReasonLocked(now time.Time, production bool) string {
+	signal := b.lastLPCSignal
+	if production {
+		signal = b.lastLPPSignal
+	}
+
+	if reason := communicationReason(b.cfg, now, b.connected, signal); reason != "" {
+		return reason
+	}
+
+	if production {
+		if b.csLPP != nil && !b.csLPP.IsHeartbeatWithinDuration() {
+			return "lebenszeichen_ausgeblieben"
+		}
+	} else {
+		if b.csLPC != nil && !b.csLPC.IsHeartbeatWithinDuration() {
+			return "lebenszeichen_ausgeblieben"
+		}
+	}
+
+	return ""
+}
+
 func (b *bridge) stateLocked(now time.Time) snapshot {
-	reason := communicationReason(b.cfg, now, b.connected, b.lastSignal)
-	return snapshot{Available: true, Connected: b.connected, CommunicationOK: reason == "",
+	lpcReason := b.communicationReasonLocked(now, false)
+	lppReason := b.communicationReasonLocked(now, true)
+	return snapshot{Available: true, Connected: b.connected, CommunicationOK: lpcReason == "" && lppReason == "",
 		PeerSKI: b.cfg.PeerSKI, Sampled: now.UTC(),
-		LPC: effectiveLimit(now, b.lpc, reason, b.cfg.FallbackLPC),
-		LPP: effectiveLimit(now, b.lpp, reason, b.cfg.FallbackLPP)}
+		LPC: effectiveLimit(now, b.lpc, lpcReason, b.cfg.FallbackLPC),
+		LPP: effectiveLimit(now, b.lpp, lppReason, b.cfg.FallbackLPP)}
 }
 
 func (b *bridge) RemoteServiceConnected(_ api.ServiceInterface, identity shipapi.ServiceIdentity) {
@@ -223,7 +253,8 @@ func (b *bridge) RemoteServiceConnected(_ api.ServiceInterface, identity shipapi
 		return
 	}
 	b.mu.Lock()
-	b.connected, b.lastSignal = true, time.Now()
+	b.connected = true
+	b.lastLPCSignal, b.lastLPPSignal = time.Time{}, time.Time{}
 	b.lpc, b.lpp = receivedLimit{}, receivedLimit{}
 	b.mu.Unlock()
 	b.report("SHIP verbunden: %s", identity.SKI)
@@ -236,6 +267,7 @@ func (b *bridge) RemoteServiceDisconnected(_ api.ServiceInterface, identity ship
 	b.mu.Lock()
 	wasConnected := b.connected
 	b.connected = false
+	b.lastLPCSignal, b.lastLPPSignal = time.Time{}, time.Time{}
 	b.lpc, b.lpp = receivedLimit{}, receivedLimit{}
 	b.mu.Unlock()
 	if wasConnected {

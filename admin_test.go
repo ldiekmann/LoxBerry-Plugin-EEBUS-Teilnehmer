@@ -21,7 +21,7 @@ func TestAdminStatusReturnsLiveFragments(t *testing.T) {
 	cfg.Broker = "ssl://broker.example:8883"
 	cfg.Password = "never-render-this"
 	now := time.Now()
-	b := &bridge{cfg: cfg, ski: strings.Repeat("a", 40), connected: true, lastSignal: now,
+	b := &bridge{cfg: cfg, ski: strings.Repeat("a", 40), connected: true, lastLPCSignal: now, lastLPPSignal: now,
 		shipStatus: "Aktiv", mqttStatus: "Verbunden", emsStatus: "Abonniert",
 		discovered: []shipapi.RemoteMdnsService{{Name: "Werkzeug <Test>"}},
 		lines:      []string{"Neuer Protokolleintrag"}}
@@ -113,7 +113,7 @@ func TestAdminShowsActiveZero(t *testing.T) {
 	cfg.Enabled = true
 	cfg.PeerSKI = strings.Repeat("a", 40)
 	now := time.Now()
-	b := &bridge{cfg: cfg, connected: true, lastSignal: now}
+	b := &bridge{cfg: cfg, connected: true, lastLPCSignal: now, lastLPPSignal: now}
 	b.setLimit(cfg.PeerSKI, now, true, ucapi.LoadLimit{Value: 0, IsActive: true})
 	rec := httptest.NewRecorder()
 	newAdmin(b, "", make(chan struct{}), nil).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))

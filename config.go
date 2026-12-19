@@ -21,6 +21,7 @@ import (
 )
 
 const maxWatts = 10000000
+const maxHeartbeatSeconds = 120
 const version = "0.1.12-beta"
 
 type config struct {
@@ -42,7 +43,7 @@ type config struct {
 
 func defaults() config {
 	return config{ShipPort: 4712, NominalLPC: 32000, NominalLPP: 10000,
-		HeartbeatSeconds: 120, MaxLimitSeconds: 7200, FallbackLPC: -1,
+		HeartbeatSeconds: maxHeartbeatSeconds, MaxLimitSeconds: 7200, FallbackLPC: -1,
 		FallbackLPP: -1, Topic: "eebus"}
 }
 
@@ -67,8 +68,8 @@ func (c config) validate() error {
 	if c.NominalLPC < 1 || c.NominalLPP < 1 || c.NominalLPC > maxWatts || c.NominalLPP > maxWatts {
 		return errors.New("Nennleistungen müssen zwischen 1 und 10.000.000 W liegen.")
 	}
-	if c.HeartbeatSeconds < 10 || c.HeartbeatSeconds > 3600 || c.MaxLimitSeconds < 10 || c.MaxLimitSeconds > 86400 {
-		return errors.New("Heartbeat-Timeout 10–3600 s. Maximale Limitgültigkeit 10–86400 s.")
+	if c.HeartbeatSeconds < 10 || c.HeartbeatSeconds > maxHeartbeatSeconds || c.MaxLimitSeconds < 10 || c.MaxLimitSeconds > 86400 {
+		return errors.New("Heartbeat-Timeout 10–120 s. Maximale Limitgültigkeit 10–86400 s.")
 	}
 	if c.FallbackLPC < -1 || c.FallbackLPC > c.NominalLPC || c.FallbackLPP < -1 || c.FallbackLPP > c.NominalLPP {
 		return errors.New("Ersatzwerte müssen zwischen 0 W und der jeweiligen Nennleistung liegen. -1 deaktiviert den Ersatzwert.")
@@ -101,6 +102,10 @@ func loadConfig(path string) (config, error) {
 	}
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return c, err
+	}
+	// Keep configurations from older plugin versions compatible.
+	if c.HeartbeatSeconds > maxHeartbeatSeconds {
+		c.HeartbeatSeconds = maxHeartbeatSeconds
 	}
 	return c, c.validate()
 }

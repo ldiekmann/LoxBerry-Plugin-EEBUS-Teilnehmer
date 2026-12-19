@@ -227,7 +227,7 @@ footer { color: var(--muted); }
         <div class="grid">
           <label>Nennleistung Bezug (W)<input name="nominal_lpc" type="number" min="1" required value="{{.C.NominalLPC}}"></label>
           <label>Nennleistung Einspeisung (W)<input name="nominal_lpp" type="number" min="1" required value="{{.C.NominalLPP}}"></label>
-          <label>Heartbeat-Timeout (s)<input name="heartbeat" type="number" min="10" max="3600" required value="{{.C.HeartbeatSeconds}}"></label>
+          <label>Heartbeat-Timeout (10–120 s)<input name="heartbeat" type="number" min="10" max="120" required value="{{.C.HeartbeatSeconds}}"></label>
           <label>Maximale Limitgültigkeit (s)<input name="max_age" type="number" min="10" max="86400" required value="{{.C.MaxLimitSeconds}}"></label>
           <label>Ersatzwert Bezug (W)<input name="fallback_lpc" type="number" min="-1" required value="{{.C.FallbackLPC}}"></label>
           <label>Ersatzwert Einspeisung (W)<input name="fallback_lpp" type="number" min="-1" required value="{{.C.FallbackLPP}}"></label>

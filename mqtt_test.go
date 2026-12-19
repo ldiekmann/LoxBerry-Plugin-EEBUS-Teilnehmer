@@ -35,7 +35,7 @@ func TestMQTTLoopback(t *testing.T) {
 	cfg.Enabled, cfg.PeerSKI = true, strings.Repeat("b", 40)
 	now := time.Now()
 	j := &journal{path: filepath.Join(t.TempDir(), journalName)}
-	b := &bridge{journal: j, cfg: cfg, ski: strings.Repeat("a", 40), connected: true, lastSignal: now}
+	b := &bridge{journal: j, cfg: cfg, ski: strings.Repeat("a", 40), connected: true, lastLPCSignal: now, lastLPPSignal: now}
 	b.setLimit(cfg.PeerSKI, now, false, ucapi.LoadLimit{Value: 4200, IsActive: true})
 	b.setLimit(cfg.PeerSKI, now, true, ucapi.LoadLimit{Value: -1250.75, IsActive: true})
 

@@ -57,7 +57,7 @@ func TestLimitLifecycle(t *testing.T) {
 	cfg.PeerSKI = "0123456789abcdef0123456789abcdef01234567"
 	cfg.HeartbeatSeconds = 10
 	cfg.FallbackLPP = 400
-	b := &bridge{cfg: cfg, connected: true, lastSignal: now}
+	b := &bridge{cfg: cfg, connected: true, lastLPCSignal: now, lastLPPSignal: now}
 	b.setLimit("unknown", now, false, ucapi.LoadLimit{Value: 1, IsActive: true})
 	if got := effectiveWatts(b.state(now).LPC); got != "-2" {
 		t.Fatalf("untrusted source was accepted: %s", got)
@@ -76,7 +76,8 @@ func TestLimitLifecycle(t *testing.T) {
 	if state.CommunicationOK || state.LPP.Reason != "lebenszeichen_ausgeblieben" || effectiveWatts(state.LPP) != "400" {
 		t.Fatalf("unexpected timeout: %+v", state)
 	}
-	b.heartbeat(cfg.PeerSKI, now.Add(12*time.Second))
+	b.heartbeat(cfg.PeerSKI, now.Add(12*time.Second), false)
+	b.heartbeat(cfg.PeerSKI, now.Add(12*time.Second), true)
 	state = b.state(now.Add(12 * time.Second))
 	if !state.CommunicationOK || !state.LPP.Fallback || state.LPP.Reason != "warte_auf_limit" {
 		t.Fatalf("stale limit resurrected: %+v", state)
@@ -166,6 +167,18 @@ func TestSPINELimitsFromGridGuard(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("CEM use cases were not discovered")
 	}
+	// Wait for an actual SPINE heartbeat before sending limits.
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(10 * time.Millisecond) {
+		if b.state(time.Now()).CommunicationOK &&
+			b.csLPC.IsHeartbeatWithinDuration() &&
+			b.csLPP.IsHeartbeatWithinDuration() {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("no SPINE heartbeat received from GridGuard")
+		}
+	}
+
 	results := make(chan model.ResultDataType, 2)
 	ack := func(result model.ResultDataType, _ model.MsgCounterType) { results <- result }
 	write := func(fn func(spineapi.EntityRemoteInterface, ucapi.LoadLimit, func(model.ResultDataType, model.MsgCounterType)) (*model.MsgCounterType, error), value float64) {
