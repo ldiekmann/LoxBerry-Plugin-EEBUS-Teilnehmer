@@ -1,4 +1,4 @@
-# EEBUS-Teilnehmer 0.1.12 Beta installieren
+# EEBUS-Teilnehmer 0.1.13 Beta installieren
 
 ## Zielsystem und Dateien
 
@@ -7,16 +7,16 @@ LoxBerry 4 mit systemd unter Linux ARM64 (`uname -m` liefert `aarch64`). Verwend
 Lege das Installationsarchiv und `SHA256SUMS` in dasselbe Verzeichnis und prüfe das Archiv vor dem Upload in LoxBerry. Linux:
 
 ```sh
-grep '  EEBUS-Teilnehmer-LoxBerry4-0.1.12-beta-arm64.zip$' SHA256SUMS | sha256sum -c -
+grep '  EEBUS-Teilnehmer-LoxBerry4-0.1.13-beta-arm64.zip$' SHA256SUMS | sha256sum -c -
 ```
 
-Auf macOS ersetze `sha256sum -c -` durch `shasum -a 256 -c -`. Bei einem Upgrade von 0.1.11 zuerst das Installations-ZIP der Vorgängerversion und den vorhandenen Plugin-Ordner unter `/opt/loxberry/config/plugins/eebusbridge/` sicher ablegen. Falls LoxBerry einen anderen Ordnernamen vergeben hat, verwende diesen. Die Sicherung enthält private Daten. Sichere besonders ältere CSV-Dateien vor dem Upgrade, wenn du den gesamten Verlauf langfristig aufbewahren willst.
+Auf macOS ersetze `sha256sum -c -` durch `shasum -a 256 -c -`. Bei einem Upgrade von einer früheren Beta zuerst das Installations-ZIP der Vorgängerversion und den vorhandenen Plugin-Ordner unter `/opt/loxberry/config/plugins/eebusbridge/` sicher ablegen. Falls LoxBerry einen anderen Ordnernamen vergeben hat, verwende diesen. Die Sicherung enthält private Daten. Sichere besonders ältere CSV-Dateien vor dem Upgrade, wenn du den gesamten Verlauf langfristig aufbewahren willst.
 
 ## Installation und erste Verbindung
 
 1. Öffne in der LoxBerry-Administration die Plugin-Verwaltung und lade das Installations-ZIP hoch. Prüfe anschließend das Installationsprotokoll.
 2. Öffne **EEBUS-Teilnehmer**. Prüfe, ob die Adminoberfläche erreichbar ist. Der Dienst erzeugt lokal eine SHIP-Identität. Mit `systemctl status loxberry-eebus-bridge.service` und `journalctl -u loxberry-eebus-bridge.service -n 100 --no-pager` lässt sich der Dienst prüfen.
-3. Wähle die Schnittstelle zum EEBUS-Netz und den SHIP-Port (Standard TCP 4712). Speichere und warte auf den automatischen Neustart. Für die Erkennung muss `_ship._tcp.local` per mDNS (UDP 5353) verfügbar sein. Prüfe bei VLAN-Trennung zusätzlich die gezielte, bidirektionale TCP-Erreichbarkeit nach Maßgabe der beteiligten Geräte. Begrenze den Zugriff auf den Listener per Firewall.
+3. Wähle die Schnittstelle zum EEBUS-Netz und den SHIP-Port (Standard TCP 4712). Lege beide Ersatzwerte projektspezifisch fest; -1 blockiert den SHIP-Start. Speichere und warte auf den automatischen Neustart. Für die Erkennung muss `_ship._tcp.local` per mDNS (UDP 5353) verfügbar sein. Prüfe bei VLAN-Trennung zusätzlich die gezielte, bidirektionale TCP-Erreichbarkeit nach Maßgabe der beteiligten Geräte. Begrenze den Zugriff auf den Listener per Firewall.
 4. Gleiche die 40-stellige SKI der Gegenstelle mit einem verlässlichen Wert am Gerät oder in dessen Verwaltung ab. Gib die Gegenstelle im Plugin frei und nutze, soweit das Gerät dies erfordert, die lokale SKI für die Kopplung am Gerät. Prüfe getrennt `SHIP verbunden` und den EEBUS-Heartbeat.
 5. Trage Broker-URI und expliziten Port ein, beispielsweise `ssl://mqtt.example.org:8883`. Installiere eine interne CA bei Bedarf in den System-Truststore des LoxBerry. Nutze ein dediziertes Broker-Konto und verifiziere die ACLs, bevor du die Daten in die EMS-Steuerung übernimmst.
 
@@ -26,9 +26,9 @@ Im sichtbaren Browser-Tab ruft das Adminpanel alle fünf Sekunden per AJAX den E
 
 Die Aktualisierung tauscht gezielt die Live-Anzeigen aus. Eingaben in den Einstellungen und im SKI-Feld bleiben erhalten. **Letzte erfolgreiche Aktualisierung** zeigt den Zeitpunkt des zuletzt geladenen Status. Die Zeitstempel an den EMS-Messwerten zeigen weiterhin deren tatsächlichen letzten Empfang. Bei einem Kommunikationsfehler erscheint eine Meldung und der zuletzt geladene Stand bleibt sichtbar. Ein erfolgreicher Folgeabruf entfernt die Meldung. Das Speichern der Konfiguration und die Kopplung lösen weiterhin den gewohnten Dienstneustart aus.
 
-## Entwicklung 0.1.13-beta
+## Änderungen gegenüber 0.1.12-beta
 
-**Nur für Tests ohne aktive Anlagenregelung.** Die folgenden Änderungen gelten für den Entwicklungsbranch, nicht für das veröffentlichte 0.1.12-Archiv.
+**Nur für Tests ohne aktive Anlagenregelung.** Die folgenden Änderungen gelten für die lokale 0.1.13-beta-Testfassung.
 
 - LPC und LPP haben getrennte Zustände: `INIT`, `LIMITED`, `UNLIMITED_CONTROLLED`, `FAILSAFE`, `UNLIMITED_AUTONOMOUS`. Ohne SHIP-Start oder Gegenstelle ist der Zustand nicht bereit.
 - Die beiden Ersatzwerte müssen bewusst für die Anlage festgelegt werden. Der bisherige Konfigurationswert `-1` bleibt beim Upgrade unverändert, blockiert aber den SHIP-Dienst, bis beide Werte angegeben sind. Es gibt keine automatische Umwandlung in 0 W.
@@ -46,14 +46,15 @@ Die Bridge veröffentlicht mit QoS 1 unter dem konfigurierten Präfix (Standard 
 
 | Suffix | Bedeutung |
 | --- | --- |
-| `lpc_Bezugslimit`, `lpp_Einspeiselimit` | Ganzzahl in W. `≥ 0` aktives Limit einschließlich 0 W, `-1` Freigabe, `-2` ungültige Vorgabe. Ein Bruchteil wird auf ganze Watt abgerundet. LPP wird als positiver Betrag übertragen. |
+| `lpc_Bezugslimit`, `lpp_Einspeiselimit` | Ganzzahl in W. `≥ 0` aktives Limit einschließlich 0 W, `-1` keine externe EEBUS-Begrenzung, `-2` ungültige Vorgabe. Ein Bruchteil wird auf ganze Watt abgerundet. LPP wird als positiver Betrag übertragen. |
 | `lpc_ErsatzwertAktiv`, `lpp_ErsatzwertAktiv` | `1` wenn der jeweilige lokale Ersatzwert aktiv ist, sonst `0`. |
+| `lpc_Betriebszustand`, `lpp_Betriebszustand` | Text: INIT, LIMITED, UNLIMITED_CONTROLLED, FAILSAFE, UNLIMITED_AUTONOMOUS oder NOT_READY. |
 | `ship_Verbunden`, `eebus_Kommunikation_OK` | Jeweils `1` oder `0` für SHIP-Verbindung und EEBUS-Kommunikationszustand. Für eine verwertbare Vorgabe auch Limit und Ersatzwertstatus prüfen. |
 | `status` | Zusammenhängender JSON-Schnappschuss mit Zeitstempel, Gültigkeit, Zustand, Rohwert und gegebenenfalls Ablaufzeit. |
 | `mqtt_Verfuegbar` | Retained. `1` im Betrieb, `0` beim regulären Stopp oder über den Broker-Last-Will bei Verbindungsverlust. |
 | `lebenszeichen` | Wechselnder Zahlenwert nach einem vom Broker bestätigten Publish-Durchlauf. Im Normalbetrieb ungefähr alle fünf Sekunden. |
 
-Alle übrigen Ausgänge sind ohne Retain. Nutze `status`, falls das EMS zusammengehörige Werte als einen Datensatz braucht. Ein per Einzel-Topic empfangenes Limit kann vor seinen Statussignalen eintreffen. Das EMS muss beim Start und bei Watchdog-Timeout seinen projektspezifischen sicheren Zustand selbst wählen. Berücksichtige dabei den MQTT-Status, das ausbleibende Lebenszeichen, die EEBUS-Gültigkeit sowie die lokal konfigurierten Ersatzwerte. Ein Ersatzwert von `-1` in der **Plugin-Konfiguration** deaktiviert den jeweiligen Ersatzwert.
+Alle übrigen Ausgänge sind ohne Retain. Nutze `status`, falls das EMS zusammengehörige Werte als einen Datensatz braucht. Ein per Einzel-Topic empfangenes Limit kann vor seinen Statussignalen eintreffen. Das EMS muss beim Start und bei Watchdog-Timeout seinen projektspezifischen sicheren Zustand selbst wählen. Berücksichtige dabei den MQTT-Status, das ausbleibende Lebenszeichen, die EEBUS-Gültigkeit sowie die lokal konfigurierten Ersatzwerte. Ein Ersatzwert von `-1` in der **Plugin-Konfiguration** bedeutet nicht festgelegt. Solange einer der beiden Ersatzwerte nicht festgelegt ist, startet SHIP nicht; die Limit-Ausgaben bleiben ungültig.
 
 Die Bridge liest unter `loxone/eebus/ems/` ausschließlich diese Rückmeldungen:
 
@@ -67,8 +68,8 @@ Für den Handwerkertool-Test sind diese Rückmeldungen optional. `Netzleistung_I
 
 | Broker-Konto | Lesen | Schreiben |
 | --- | --- | --- |
-| Bridge | Die sechs genannten EMS-Topics | Die neun angegebenen Topic-Suffixe unter dem eigenen Präfix |
-| EMS | Die neun Bridge-Ausgänge | Die sechs genannten EMS-Topics |
+| Bridge | Die sechs genannten EMS-Topics | Die elf angegebenen Topic-Suffixe unter dem eigenen Präfix |
+| EMS | Die elf Bridge-Ausgänge | Die sechs genannten EMS-Topics |
 | Andere Konten | Nur bei Bedarf | Keine Schreibrechte auf diese Topics |
 
 ## Ausfalltests und Protokoll
@@ -80,7 +81,11 @@ Führe die Tests zunächst ohne aktive Anlagenregelung durch.
 | SHIP-Port zum Start belegt, anschließend freigegeben | Status meldet den Startfehler. Nach Freigabe startet SHIP beim Wiederholungsversuch. |
 | Ungültige oder fremde SKI | Keine autorisierten LPC-/LPP-Änderungen. |
 | Aktives 0-W-Limit, anschließend Freigabe | Ausgabewerte erst `0`, dann `-1`. |
-| Heartbeat-Verlust, SHIP-Trennung oder Limitablauf | Status wechselt auf die passende Ursache. Konfigurierter Ersatzwert oder ungültiger Wert `-2`. |
+| Heartbeat-Verlust | Nach 120 s ohne Heartbeat im kontrollierten Zustand: FAILSAFE mit konfiguriertem Ersatzwert. |
+| SHIP-Trennung | Kommunikationsstatus sofort ungültig; Protokollfrist seit letztem Heartbeat bleibt bestehen. |
+| Ablauf einer zeitlich begrenzten Vorgabe bei frischem Heartbeat | UNLIMITED_CONTROLLED; erst nach bestätigter SPINE-Deaktivierung `-1`, sonst `-2`. |
+| Nicht festgelegter Ersatzwert (`-1` in Konfiguration) | Kein SHIP-Start, Ausgaben `-2`. |
+| FAILSAFE, erneuter Heartbeat ohne Limit-Schreibvorgang | Vor Ablauf der Mindestdauer weiterhin FAILSAFE. |
 | MQTT-Ausfall oder Neustart des EMS | Das EMS erkennt fehlende Daten über den Watchdog und nutzt seine vorab geprüfte Ausfalllogik. |
 | Retained- oder zu großer EMS-Wert | Kein neuer angezeigter Messwert und kein zugehöriger Protokolleintrag. |
 | Einstellungen und SKI ändern, dann auf die nächste Live-Aktualisierung warten | Status und Zeitstempel aktualisieren sich. Die Eingaben bleiben bis zum Speichern oder Verwerfen im Browser erhalten. |

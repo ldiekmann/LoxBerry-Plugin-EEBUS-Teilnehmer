@@ -2,7 +2,7 @@
 
 ## Version und Meldeweg
 
-Die aktuelle Testversion ist 0.1.12 Beta. Nach Freischaltung von **Private vulnerability reporting** im GitHub-Projekt kannst du unter **Security → Advisories → Report a vulnerability** einen privaten Bericht einreichen. Die Adresse `example.invalid` in den historischen Plugin-Metadaten dient der Upgrade-Identität.
+Die aktuelle Testversion ist 0.1.13 Beta. Nach Freischaltung von **Private vulnerability reporting** im GitHub-Projekt kannst du unter **Security → Advisories → Report a vulnerability** einen privaten Bericht einreichen. Die Adresse `example.invalid` in den historischen Plugin-Metadaten dient der Upgrade-Identität.
 
 Bitte gib Plugin- und LoxBerry-Version, Architektur, den betroffenen Bereich und erwartetes sowie beobachtetes Verhalten an. Entferne Schlüssel, Passwörter, öffentliche IP-Adressen und produktive SKIs aus Anhängen.
 
