@@ -2,7 +2,7 @@
 
 Das Plugin empfängt und quittiert LPC- und LPP-Vorgaben einer gekoppelten EEBUS-Gegenstelle über SHIP/SPINE. Es gibt deren Zustand per MQTT an ein externes Energiemanagementsystem (EMS) weiter, etwa an Loxone. Das EMS steuert die Anlage. Die SPINE-Quittierung bestätigt die Annahme der Vorgabe am Plugin. MQTT-PUBACK und EMS-Rückmeldungen sind getrennte Signale, aus denen sich keine physische Umsetzung ableiten lässt.
 
-Diese Beta ist für Erprobung vorgesehen. Die Interoperabilität mit einer realen FNN-Steuerbox und die Konformität nach § 14a EnWG sind offen.
+**Experimenteller Pre-release – ausschließlich zur Erprobung ohne aktive Anlagenregelung.** Eine reale FNN-Steuerbox war nicht vorhanden und wurde nicht getestet. Die Interoperabilität und die Konformität nach § 14a EnWG sind nicht nachgewiesen. Vor dem aktiven Einsatz ist eine vollständige Abnahme einschließlich der konkreten EMS-Ausfalllogik und der Auswertung aller Limitcodes erforderlich.
 
 ## Änderungen in 0.1.14-beta
 
@@ -10,7 +10,7 @@ Sicherheitsupdate von `golang.org/x/net` auf v0.64.0 gegen die in der Binäranal
 
 ## Änderungen seit 0.1.12-beta (in 0.1.13-beta eingeführt)
 
-Der Entwicklungsbranch verwendet den evcc-Stack, getrennte LPC-/LPP-Zustandsautomaten und einen festen EEBUS-Heartbeat-Timeout von 120 s. Der Integrationsstand hat die automatisierten Tests mit Race-Detector, go vet und ARM64-Build bestanden. Diese Fassung ist zur lokalen Erprobung ohne aktive EEBUS-Anlagenregelung bestimmt; Veröffentlichung und reale Interoperabilität sind noch ausstehend. Die neuen Zustände und das abweichende Verhalten bei Ausfällen sind in der [Installationsanleitung](Installation-Beta.md#änderungen-gegenüber-0112-beta) beschrieben.
+Der Entwicklungsbranch verwendet den evcc-Stack, getrennte LPC-/LPP-Zustandsautomaten und einen festen EEBUS-Heartbeat-Timeout von 120 s. Der Integrationsstand hat die automatisierten Tests mit Race-Detector, go vet und ARM64-Build bestanden. Die Fassung 0.1.14-beta ist als experimenteller Pre-release für weitere Tests ohne aktive EEBUS-Anlagenregelung vorgesehen. Die reale Interoperabilität ist noch nicht geprüft. Die neuen Zustände und das abweichende Verhalten bei Ausfällen sind in der [Installationsanleitung](Installation-Beta.md#änderungen-gegenüber-0112-beta) beschrieben.
 
 ## Erprobungsstand und offene Punkte
 
@@ -36,7 +36,7 @@ Der Entwicklungsbranch verwendet den evcc-Stack, getrennte LPC-/LPP-Zustandsauto
 - [ ] JSON-Zustandsanzeige vereinheitlichen: Vor Betriebsbereitschaft ist `betriebszustand` im JSON leer, die beiden Einzel-Topics zeigen bereits `NOT_READY`.
 - [ ] MGCP (Monitoring of Grid Connection Point) als zukünftigen EEBUS-Use-Case prüfen und implementieren; gehört noch nicht zum Funktionsumfang.
 - [x] Sicherheitsprüfung des lokalen Builds 0.1.14-beta (19.12.2026).
-- [ ] Vollständige Abnahme und Freigabe; anschließend Veröffentlichung als Pre-release entsprechend der [Releaseanleitung](Beta-veroeffentlichen.md).
+- [ ] Weitere Erprobung, vollständige Abnahme und Freigabe vor aktivem Anlagenbetrieb bzw. vor einem stabilen Release. Der experimentelle Pre-release darf entsprechend der [Releaseanleitung](Beta-veroeffentlichen.md) bereits zur Erprobung verteilt werden.
 
 Die bisherige lokale Erprobung ist kein Nachweis der Konformität nach § 14a EnWG oder der erfolgreichen Steuerung einer PV-/Speicheranlage durch eine reale Steuerbox.
 

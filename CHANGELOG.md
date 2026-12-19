@@ -1,13 +1,13 @@
 # Änderungen
 
-## 0.1.14 Beta · 2026-12-19 (lokal installierte Testfassung)
+## 0.1.14 Beta · 2026-12-19 (experimenteller Pre-release)
 
 - Sicherheitsupdate von `golang.org/x/net` v0.63.0 auf v0.64.0 für [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) und [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052). Der Scan der Vorgängerversion 0.1.13-beta fand in der Binärdatei betroffene Symbole; die Quellcodeanalyse meldete keine erreichbaren Schwachstellen. Daraus folgt kein bestätigter Exploit.
 - Neue Versionsnummer zur eindeutigen Unterscheidung vom lokal installierten Stand 0.1.13-beta. EEBUS- und MQTT-Funktionsumfang unverändert.
 - Modulprüfung, vollständiger automatisierter Testsatz inkl. Netzwerktests und Race-Detector, go vet und Linux-ARM64-Build erfolgreich. Quellcode- und Binärscan mit govulncheck v1.10.0, Go 1.27.5, Schwachstellendatenbank vom 16.12.2026: jeweils keine bekannten Schwachstellen gefunden.
 - Lizenzsammlung (33 Modulverzeichnisse, 17 im Binary ausgewiesene Module, 4 Go-Vendor-Module, 66 Originaldateien) erstellt; beide lokal gebauten ZIPs bestanden SHA-256- und Integritätsprüfung.
 - Lokales Upgrade von 0.1.13-beta auf 0.1.14-beta auf Raspberry Pi 5 mit LoxBerry 4.0.0.15 erfolgreich: neue Version angezeigt, MQTT-Lebenszeichen empfangen und bisherige Einstellungen erhalten.
-- Reale Steuerbox weiterhin nicht vorhanden oder getestet; vollständige Abnahme, aktive Anlagenregelung, MGCP und öffentliche Release-Freigabe stehen weiterhin aus.
+- Reale Steuerbox weiterhin nicht vorhanden oder getestet. Experimenteller Pre-release ausschließlich zur Erprobung ohne aktive Anlagenregelung; vollständige Abnahme, Freigabe für aktiven Betrieb, Nachweis der regulatorischen Eignung und MGCP stehen weiterhin aus.
 
 ## 0.1.13 Beta · 2026-12-19 (lokal installierte Testfassung)
 
