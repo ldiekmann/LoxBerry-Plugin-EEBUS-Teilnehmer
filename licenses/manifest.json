@@ -1,5 +1,5 @@
 {
-  "binary_sha256": "32259e7954905e101db3fe38912ade98a072af774a2e6c7d8e3fcd2cfc1dc2f8",
+  "binary_sha256": "b8152253d4733a27b60f4b191ea15b177c88c0a3d0372c6cccc473b60638daff",
   "files": {
     "licenses/Go-1.27.5/LICENSE": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
     "licenses/Go-1.27.5/PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
@@ -390,8 +390,8 @@
       "version": "v3.0.1"
     }
   ],
-  "notices_sha256": "c5a84a6becc04d75aa2812072f2eddddd57a56b66390da37a9751b06c7f6dae8",
-  "release": "0.1.14-beta",
+  "notices_sha256": "4bac91a23a979f31d6db4edcda2a76fa29188f7d798cda56948d2c87063d2821",
+  "release": "0.1.15-beta",
   "schema": 1,
   "toolchain": "go1.27.5"
 }

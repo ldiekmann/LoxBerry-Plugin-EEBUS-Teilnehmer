@@ -164,10 +164,12 @@ func checkBroker(listener net.Listener, cfg config, cancel context.CancelFunc) e
 					data[cfg.Topic+"/mqtt_Verfuegbar"] != "1" || !state.LPP.Active || *state.LPP.SPINEWatts != -1250.75 {
 					return fmt.Errorf("unexpected broker payloads: %v", data)
 				}
-				if len(data) != 11 || data[cfg.Topic+"/lpc_Betriebszustand"] != "LIMITED" ||
+				if len(data) != 15 || data[cfg.Topic+"/lpc_Betriebszustand"] != "LIMITED" ||
 					data[cfg.Topic+"/lpp_Betriebszustand"] != "LIMITED" || data[cfg.Topic+"/lpc_ErsatzwertAktiv"] != "0" ||
 					data[cfg.Topic+"/lpp_ErsatzwertAktiv"] != "0" || data[cfg.Topic+"/ship_Verbunden"] != "1" ||
-					data[cfg.Topic+"/eebus_Kommunikation_OK"] != "1" {
+					data[cfg.Topic+"/eebus_Kommunikation_OK"] != "1" ||
+					data[cfg.Topic+"/lpc_Betriebszustand_Code"] != "2" || data[cfg.Topic+"/lpp_Betriebszustand_Code"] != "2" ||
+					data[cfg.Topic+"/lpc_Kommunikation_OK"] != "1" || data[cfg.Topic+"/lpp_Kommunikation_OK"] != "1" {
 					return fmt.Errorf("unexpected MQTT topics: %v", data)
 				}
 				var fields map[string]json.RawMessage
@@ -189,5 +191,44 @@ func checkBroker(listener net.Listener, cfg config, cancel context.CancelFunc) e
 		default:
 			return fmt.Errorf("unexpected MQTT packet type %T", p)
 		}
+	}
+}
+
+func TestMQTTStateCodesAndIndependentCommunication(t *testing.T) {
+	for _, tc := range []struct {
+		state operatingState
+		code  string
+	}{
+		{stateNotReady, "0"}, {stateInit, "1"}, {stateLimited, "2"},
+		{stateUnlimitedControlled, "3"}, {stateFailsafe, "4"},
+		{stateUnlimitedAutonomous, "5"}, {"", "0"},
+	} {
+		if got := operatingStateCode(tc.state); got != tc.code {
+			t.Fatalf("state %q: got %q, want %q", tc.state, got, tc.code)
+		}
+	}
+	now := time.Now()
+	cfg := defaults()
+	b := &bridge{cfg: cfg}
+	got := b.state(now)
+	if got.LPC.OperatingState != stateNotReady || got.LPP.OperatingState != stateNotReady {
+		t.Fatalf("JSON and MQTT disagree before readiness: %+v", got)
+	}
+	cfg.Enabled, cfg.PeerSKI = true, strings.Repeat("b", 40)
+	cfg.FallbackLPC, cfg.FallbackLPP = 4200, 0
+	b = &bridge{cfg: cfg, connected: true}
+	b.startControl(now)
+	b.heartbeat(cfg.PeerSKI, now, false)
+	b.setLimit(cfg.PeerSKI, now, false, ucapi.LoadLimit{Value: 0, IsActive: true})
+	data := make(map[string]string)
+	for _, p := range publications(b.state(now)) {
+		data[p.topic] = p.payload
+	}
+	if data["lpc_Bezugslimit"] != "0" || data["lpp_Einspeiselimit"] != "0" ||
+		data["lpc_Betriebszustand_Code"] != "2" || data["lpp_Betriebszustand_Code"] != "1" ||
+		data["lpc_ErsatzwertAktiv"] != "0" || data["lpp_ErsatzwertAktiv"] != "1" ||
+		data["lpc_Kommunikation_OK"] != "1" || data["lpp_Kommunikation_OK"] != "0" ||
+		data["eebus_Kommunikation_OK"] != "0" {
+		t.Fatalf("unexpected independent direction status: %v", data)
 	}
 }

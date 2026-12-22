@@ -119,9 +119,27 @@ func bit(value bool) string {
 
 func mqttOperatingState(state operatingState) string {
 	if state == "" {
-		return "NOT_READY"
+		return string(stateNotReady)
 	}
 	return string(state)
+}
+
+// Stable local numeric codes for PLC/EMS diagnostics, not SPINE protocol enums.
+func operatingStateCode(state operatingState) string {
+	switch state {
+	case stateInit:
+		return "1"
+	case stateLimited:
+		return "2"
+	case stateUnlimitedControlled:
+		return "3"
+	case stateFailsafe:
+		return "4"
+	case stateUnlimitedAutonomous:
+		return "5"
+	default:
+		return "0"
+	}
 }
 
 func publications(state snapshot) []publication {
@@ -133,6 +151,10 @@ func publications(state snapshot) []publication {
 		{"lpp_ErsatzwertAktiv", bit(state.LPP.Fallback), false},
 		{"lpc_Betriebszustand", mqttOperatingState(state.LPC.OperatingState), false},
 		{"lpp_Betriebszustand", mqttOperatingState(state.LPP.OperatingState), false},
+		{"lpc_Betriebszustand_Code", operatingStateCode(state.LPC.OperatingState), false},
+		{"lpp_Betriebszustand_Code", operatingStateCode(state.LPP.OperatingState), false},
+		{"lpc_Kommunikation_OK", bit(state.LPC.CommunicationOK), false},
+		{"lpp_Kommunikation_OK", bit(state.LPP.CommunicationOK), false},
 		{"ship_Verbunden", bit(state.Connected), false},
 		{"eebus_Kommunikation_OK", bit(state.CommunicationOK), false},
 		{"status", string(data), false},

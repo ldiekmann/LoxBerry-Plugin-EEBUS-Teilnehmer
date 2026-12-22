@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.1.15 Beta · 2026-12-22 (experimenteller Pre-release)
+
+- Leistungsparameter direkt in der Oberfläche erläutert; keine automatische Änderung vorhandener Werte.
+- Vier zusätzliche, nicht-retained MQTT-Topics: numerischer Betriebszustand (0–5) und Kommunikation pro Richtung. Bisherige Topics, Limitcodes und Protokollübergänge unverändert.
+- JSON-Zustand vor Betriebsbereitschaft auf `NOT_READY` vereinheitlicht.
+- Loxone-Auswertung für -2, -1, 0 und positive Wattwerte dokumentiert.
+- Am 22.12.2026 bestanden die automatisierten Tests einschließlich Race-Detector, go vet, Linux-ARM64-Build, Modulprüfung, SHA-256-Prüfung sowie Quellcode- und Binärscan (keine bekannten Schwachstellen gefunden). Das lokale Upgrade bestätigte Versionsanzeige, erhaltene Einstellungen, aktiven SHIP-Dienst, 15 MQTT-Topics (vier bestehende Abonnements), Zustands-Code 0, Limit -2 und JSON-Zustand NOT_READY ohne gekoppelte Gegenstelle. Eine reale Steuerbox und aktive Anlagenregelung wurden nicht getestet.
+- Betreiber meldete nach Konfiguration der Ersatzwerte erfolgreiche Verbindung/Erprobung von 0.1.14-beta mit dem Handwerkertool; kein Test mit realer FNN-Steuerbox.
+
 ## 0.1.14 Beta · 2026-12-19 (experimenteller Pre-release)
 
 - Sicherheitsupdate von `golang.org/x/net` v0.63.0 auf v0.64.0 für [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) und [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052). Der Scan der Vorgängerversion 0.1.13-beta fand in der Binärdatei betroffene Symbole; die Quellcodeanalyse meldete keine erreichbaren Schwachstellen. Daraus folgt kein bestätigter Exploit.

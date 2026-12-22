@@ -124,6 +124,7 @@ dd { margin: .1rem 0 0; }
 .device > div { min-width: 0; }
 .peer-list { margin-top: 1rem; }
 label { display: block; font-weight: 600; }
+.field-help { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); margin-top: .25rem; }
 input:not([type=checkbox]), select {
   display: block;
   width: 100%;
@@ -225,13 +226,14 @@ footer { color: var(--muted); }
       <fieldset class="inset">
         <legend>Grenzwerte</legend>
         <div class="grid">
-          <label>Nennleistung Bezug (W)<input name="nominal_lpc" type="number" min="1" required value="{{.C.NominalLPC}}"></label>
-          <label>Nennleistung Einspeisung (W)<input name="nominal_lpp" type="number" min="1" required value="{{.C.NominalLPP}}"></label>
-          <label>Failsafe-Mindestdauer (h)<input name="failsafe_hours" type="number" min="2" max="24" required value="{{.C.FailsafeHours}}"></label>
-          <label>Ersatzwert Bezug (W)<input name="fallback_lpc" type="number" min="-1" required value="{{.C.FallbackLPC}}"></label>
-          <label>Ersatzwert Einspeisung (W)<input name="fallback_lpp" type="number" min="-1" required value="{{.C.FallbackLPP}}"></label>
+          <label>Nennleistung Bezug (W)<input name="nominal_lpc" type="number" min="1" max="10000000" required value="{{.C.NominalLPC}}" aria-describedby="nominal-lpc-help"><small class="field-help" id="nominal-lpc-help">An die Gegenstelle gemeldete maximale Bezugsleistung des steuerbaren Systems.</small></label>
+          <label>Nennleistung Einspeisung (W)<input name="nominal_lpp" type="number" min="1" max="10000000" required value="{{.C.NominalLPP}}" aria-describedby="nominal-lpp-help"><small class="field-help" id="nominal-lpp-help">An die Gegenstelle gemeldete maximale Einspeiseleistung des steuerbaren Systems.</small></label>
+          <label>Ersatzwert Bezug (W)<input name="fallback_lpc" type="number" min="-1" max="10000000" required value="{{.C.FallbackLPC}}" aria-describedby="fallback-lpc-help"><small class="field-help" id="fallback-lpc-help">Wirksames Bezugslimit in INIT und FAILSAFE.</small></label>
+          <label>Ersatzwert Einspeisung (W)<input name="fallback_lpp" type="number" min="-1" max="10000000" required value="{{.C.FallbackLPP}}" aria-describedby="fallback-lpp-help"><small class="field-help" id="fallback-lpp-help">Wirksames Einspeiselimit in INIT und FAILSAFE.</small></label>
+          <label>Failsafe-Mindestdauer (h)<input name="failsafe_hours" type="number" min="2" max="24" required value="{{.C.FailsafeHours}}" aria-describedby="failsafe-help"><small class="field-help" id="failsafe-help">Dauer bis zur autonomen Freigabe ohne erfolgreiche Wiederaufnahme (2–24 h).</small></label>
         </div>
-        <p class="hint">Heartbeat-Timeout: 120 s. -1 bedeutet nicht festgelegt (SHIP startet erst mit beiden Ersatzwerten). 0 W ist ein aktives Limit. Die Ersatzwerte müssen zur Anlage passen.</p>
+        <p class="hint">Heartbeat-Timeout: 120 s. Ersatzwerte müssen zwischen 0 W und der jeweiligen Nennleistung liegen. -1 bedeutet nicht festgelegt; beide Ersatzwerte sind für den SHIP-Start erforderlich. 0 W ist ein aktives Limit. Ein Ersatzwert gleich der Nennleistung bewirkt keine zusätzliche Begrenzung gegenüber dieser Nennleistung.</p>
+        <p class="hint">Die Nennleistungen und Ersatzwerte ersetzen keine lokalen oder vertraglichen Anlagenlimits. Das EMS muss die Vorgaben tatsächlich umsetzen.</p>
       </fieldset>
       <fieldset class="inset">
         <legend>MQTT</legend>
@@ -305,7 +307,7 @@ footer { color: var(--muted); }
 {{else}}Noch keine Meldungen.{{end}}{{end}}
 {{define "limit"}}<dl>
 <dt>Effektives Limit</dt><dd class="value">{{if .Valid}}{{if .Active}}{{watts .LimitW}} W{{if .Fallback}} · Ersatzwert{{end}}{{else}}Freigegeben{{end}}{{else}}Ungültig{{end}}</dd>
-<dt>Betriebszustand</dt><dd>{{if .OperatingState}}{{.OperatingState}}{{else}}Nicht bereit{{end}}</dd>
+<dt>Betriebszustand</dt><dd>{{if eq .OperatingState "NOT_READY"}}Nicht bereit{{else if .OperatingState}}{{.OperatingState}}{{else}}Nicht bereit{{end}}</dd>
 <dt>Heartbeat</dt><dd>{{if .CommunicationOK}}OK{{else}}Nicht bestätigt{{end}} · {{stamp .LastHeartbeat}}</dd>
 <dt>Grund</dt><dd>{{reason .Reason}}{{if .SPINESyncPending}} · SPINE-Synchronisierung ausstehend{{end}}</dd>
 <dt>Letzte Vorgabe / Ablauf</dt><dd>{{stamp .Received}} / {{stamp .Expires}}</dd>

@@ -92,7 +92,7 @@ func (d *directionControl) endSession() {
 }
 
 func (d *directionControl) view(c config, now time.Time, connected bool, fallback int) limitView {
-	v := limitView{}
+	v := limitView{OperatingState: stateNotReady}
 	switch {
 	case !c.Enabled:
 		v.Reason = "deaktiviert"

@@ -1,4 +1,4 @@
-# Third-Party Notices · 0.1.14-beta
+# Third-Party Notices · 0.1.15-beta
 
 Die [MIT-Lizenz](LICENSE) gilt für den eigenen Plugin-Code. Die unten verlinkten unveränderten Lizenztexte stammen aus den per Go-Modulchecksumme geprüften Originalmodulen bzw. der beim Build verwendeten Go-Distribution.
 Im Installationsarchiv liegen die Beilagen unter `data/licenses/`.

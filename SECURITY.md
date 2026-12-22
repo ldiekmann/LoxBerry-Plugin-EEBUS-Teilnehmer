@@ -2,7 +2,7 @@
 
 ## Version und Meldeweg
 
-Die aktuelle lokal installierte Testversion ist 0.1.14 Beta. Sie hebt x/net auf v0.64.0 an (GO-2026-7051, GO-2026-7052). Quellcode- und Binärscan mit govulncheck v1.10.0 (Go 1.27.5, Datenbankstand 16.12.2026) meldeten am 19.12.2026 keine bekannten Schwachstellen. Dies ersetzt weder laufende Sicherheitsaktualisierungen noch eine vollständige Sicherheits- und Anlagenabnahme. Nach Freischaltung von **Private vulnerability reporting** im GitHub-Projekt kannst du unter **Security → Advisories → Report a vulnerability** einen privaten Bericht einreichen. Die Adresse `example.invalid` in den historischen Plugin-Metadaten dient der Upgrade-Identität.
+Die aktuell lokal installierte Testversion ist 0.1.15 Beta. Die Vorgängerversion 0.1.14 Beta hob x/net auf v0.64.0 an (GO-2026-7051, GO-2026-7052). Quellcode- und Binärscan mit govulncheck v1.10.0 (Go 1.27.5, Datenbankstand 16.12.2026) meldeten am 19.12.2026 keine bekannten Schwachstellen. Der erneute Quellcode- und Binärscan für 0.1.15-beta am 22.12.2026 meldete ebenfalls keine bekannten Schwachstellen. Dies ersetzt weder laufende Sicherheitsaktualisierungen noch eine vollständige Sicherheits- und Anlagenabnahme. Nach Freischaltung von **Private vulnerability reporting** im GitHub-Projekt kannst du unter **Security → Advisories → Report a vulnerability** einen privaten Bericht einreichen. Die Adresse `example.invalid` in den historischen Plugin-Metadaten dient der Upgrade-Identität.
 
 Bitte gib Plugin- und LoxBerry-Version, Architektur, den betroffenen Bereich und erwartetes sowie beobachtetes Verhalten an. Entferne Schlüssel, Passwörter, öffentliche IP-Adressen und produktive SKIs aus Anhängen.
 

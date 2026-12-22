@@ -21,7 +21,7 @@ import (
 )
 
 const maxWatts = 10000000
-const version = "0.1.14-beta"
+const version = "0.1.15-beta"
 
 type config struct {
 	Enabled       bool

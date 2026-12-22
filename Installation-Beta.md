@@ -1,4 +1,4 @@
-# EEBUS-Teilnehmer 0.1.14 Beta installieren
+# EEBUS-Teilnehmer 0.1.15 Beta installieren
 
 ## Zielsystem und Dateien
 
@@ -7,7 +7,7 @@ LoxBerry 4 mit systemd unter Linux ARM64 (`uname -m` liefert `aarch64`). Verwend
 Lege das Installationsarchiv und `SHA256SUMS` in dasselbe Verzeichnis und prüfe das Archiv vor dem Upload in LoxBerry. Linux:
 
 ```sh
-grep '  EEBUS-Teilnehmer-LoxBerry4-0.1.14-beta-arm64.zip$' SHA256SUMS | sha256sum -c -
+grep '  EEBUS-Teilnehmer-LoxBerry4-0.1.15-beta-arm64.zip$' SHA256SUMS | sha256sum -c -
 ```
 
 Auf macOS ersetze `sha256sum -c -` durch `shasum -a 256 -c -`. Bei einem Upgrade von einer früheren Beta zuerst das Installations-ZIP der Vorgängerversion und den vorhandenen Plugin-Ordner unter `/opt/loxberry/config/plugins/eebusbridge/` sicher ablegen. Falls LoxBerry einen anderen Ordnernamen vergeben hat, verwende diesen. Die Sicherung enthält private Daten. Sichere besonders ältere CSV-Dateien vor dem Upgrade, wenn du den gesamten Verlauf langfristig aufbewahren willst.
@@ -40,6 +40,17 @@ Die Aktualisierung tauscht gezielt die Live-Anzeigen aus. Eingaben in den Einste
 - Neue nicht-retained Topic-Suffixe: `lpc_Betriebszustand` und `lpp_Betriebszustand` (Text, zusätzlich `NOT_READY` vor Betriebsbereitschaft). Bei expliziten MQTT-ACLs beide Ausgänge erlauben. Im JSON-Status stehen je Richtung auch `betriebszustand`, `zustand_seit`, `heartbeat_am`, `kommunikation_ok` und `spine_sync_ausstehend`.
 - Die SPINE-Quittierung/Eingangsbestätigung, MQTT-Übertragung und tatsächliche Umsetzung durch Loxone bzw. Huawei bleiben getrennte Ebenen. MGCP, Rückmeldung des tatsächlich eingehaltenen Netzanschlusspunkt-Limits, vollständige EEBUS-Interoperabilität und regulatorische Eignung sind noch zu prüfen.
 
+## Einstellungen für Leistungsgrenzen
+
+| Feld | Funktion |
+| --- | --- |
+| Nennleistung Bezug / Einspeisung | An die Gegenstelle gemeldete maximale Leistung des steuerbaren Systems in der jeweiligen Richtung. Keine automatische Begrenzung der Anlage durch das Plugin. |
+| Ersatzwert Bezug / Einspeisung | In INIT und FAILSAFE ausgegebener Grenzwert. Muss zwischen 0 W und der jeweiligen Nennleistung liegen. -1 bedeutet nicht festgelegt. |
+| Failsafe-Mindestdauer | 2–24 Stunden bis zum autonomen Zustand ohne erfolgreiche Wiederaufnahme. Eine protokollgemäße Wiederaufnahme kann vorher erfolgen. |
+| Heartbeat-Timeout | Fest 120 Sekunden; getrennte Überwachung für LPC und LPP. |
+
+Die Nennleistung ist kein Ersatz für die technischen und vertraglichen Anlagenlimits. Ersatzwerte gleich der Nennleistung bewirken gegenüber der Nennleistung keine zusätzliche Begrenzung. Konfigurationswerte nicht ohne Prüfung der konkreten Anlage und Netzbetreiberanforderungen übernehmen.
+
 ## MQTT-Vertrag
 
 Die Bridge veröffentlicht mit QoS 1 unter dem konfigurierten Präfix (Standard `eebus`).
@@ -49,6 +60,8 @@ Die Bridge veröffentlicht mit QoS 1 unter dem konfigurierten Präfix (Standard 
 | `lpc_Bezugslimit`, `lpp_Einspeiselimit` | Ganzzahl in W. `≥ 0` aktives Limit einschließlich 0 W, `-1` keine externe EEBUS-Begrenzung, `-2` ungültige Vorgabe. Ein Bruchteil wird auf ganze Watt abgerundet. LPP wird als positiver Betrag übertragen. |
 | `lpc_ErsatzwertAktiv`, `lpp_ErsatzwertAktiv` | `1` wenn der jeweilige lokale Ersatzwert aktiv ist, sonst `0`. |
 | `lpc_Betriebszustand`, `lpp_Betriebszustand` | Text: INIT, LIMITED, UNLIMITED_CONTROLLED, FAILSAFE, UNLIMITED_AUTONOMOUS oder NOT_READY. |
+| `lpc_Betriebszustand_Code`, `lpp_Betriebszustand_Code` | Numerischer lokaler Zustand: 0 NOT_READY, 1 INIT, 2 LIMITED, 3 UNLIMITED_CONTROLLED, 4 FAILSAFE, 5 UNLIMITED_AUTONOMOUS. Keine SPINE-Protokollcodes. |
+| `lpc_Kommunikation_OK`, `lpp_Kommunikation_OK` | 1 bei bestätigter Kommunikation in der jeweiligen Richtung, sonst 0. Gültigkeit und Ausfallzustand separat auswerten. |
 | `ship_Verbunden`, `eebus_Kommunikation_OK` | Jeweils `1` oder `0` für SHIP-Verbindung und EEBUS-Kommunikationszustand. Für eine verwertbare Vorgabe auch Limit und Ersatzwertstatus prüfen. |
 | `status` | Zusammenhängender JSON-Schnappschuss mit Zeitstempel, Gültigkeit, Zustand, Rohwert und gegebenenfalls Ablaufzeit. |
 | `mqtt_Verfuegbar` | Retained. `1` im Betrieb, `0` beim regulären Stopp oder über den Broker-Last-Will bei Verbindungsverlust. |
@@ -68,17 +81,30 @@ Für den Handwerkertool-Test sind diese Rückmeldungen optional. `Netzleistung_I
 
 | Broker-Konto | Lesen | Schreiben |
 | --- | --- | --- |
-| Bridge | Die sechs genannten EMS-Topics | Die elf angegebenen Topic-Suffixe unter dem eigenen Präfix |
-| EMS | Die elf Bridge-Ausgänge | Die sechs genannten EMS-Topics |
+| Bridge | Die sechs genannten EMS-Topics | Die 15 angegebenen Topic-Suffixe unter dem eigenen Präfix |
+| EMS | Die 15 Bridge-Ausgänge | Die sechs genannten EMS-Topics |
 | Andere Konten | Nur bei Bedarf | Keine Schreibrechte auf diese Topics |
 
 ## Hinweise zur späteren Integration in Loxone
 
-Die zwei Betriebszustands-Topics sind für Visualisierung, Diagnose und Benachrichtigungen vorgesehen. In der lokalen Testinstallation ohne Steuerbox bleiben sie vorerst nicht abonniert. Die bestehenden vier Abonnements für LPC, LPP, Lebenszeichen und Kommunikation bleiben unverändert.
+Ab 0.1.15-beta können die beiden numerischen Zustands-Topics als analoge virtuelle Eingänge (Werte 0–5) und die richtungsbezogenen Kommunikationssignale als digitale Eingänge in Loxone verwendet werden. Die Text-Topics und alle bisherigen Ausgänge bleiben erhalten. Bei expliziten MQTT-ACLs die vier zusätzlichen Ausgänge freigeben. Die Zustandsnummer 0 bedeutet nicht bereit und darf nicht als Freigabe interpretiert werden.
 
-Vor der aktiven Steuerung sind die unterschiedlichen Limitcodes `-2`, `-1`, `0` und positive Werte getrennt auszuwerten (siehe MQTT-Vertrag). Eine pauschale Abbildung von Werten kleiner oder gleich null auf die Nennleistung würde insbesondere ein aktives 0-W-Limit verwerfen und ist für die aktive Regelung ungeeignet. Ein eigener MQTT-Watchdog und eine zur Anlage passende Ausfalllogik sind zu prüfen. Die Umsetzung empfangener Vorgaben am Netzanschlusspunkt muss praktisch nachgewiesen werden.
+Für **jede Richtung separat** gilt folgende Auswertung; bei Start, MQTT-Ausfall oder fehlendem frischem Lebenszeichen hat die projektspezifisch geprüfte lokale Ausfalllogik Vorrang:
 
-Am 19.12.2026 wurde die Vorgängerversion 0.1.13-beta auf einem Raspberry Pi 5 mit LoxBerry 4.0.0.15 installiert und die MQTT-Ausgabe ohne Steuerbox geprüft. Alle elf Topics waren sichtbar. Beide Zustands-Topics lieferten bei nicht festgelegten Ersatzwerten `NOT_READY`. Im JSON-Status war das entsprechende Feld `betriebszustand` noch leer; dies ist eine bekannte Unstimmigkeit. Es wurde keine reale Steuerbox getestet. Das anschließende lokale Upgrade auf 0.1.14-beta wurde ebenfalls geprüft: Versionsanzeige, erhaltene Einstellungen und MQTT-Lebenszeichen sind bestätigt. Die folgenden Ausfalltests am Zielsystem mit Gegenstelle sind daher weiterhin als Abnahmeaufgaben zu verstehen, nicht als bereits bestandene Praxistests.
+| MQTT-Limit | Verhalten im EMS |
+| --- | --- |
+| -2 (oder anderer unerwarteter negativer Wert) | Ungültig; lokale Ausfalllogik verwenden. Nicht als Freigabe interpretieren. |
+| -1 | Keine externe Begrenzung; weiterhin alle lokalen und vertraglichen Grenzen einhalten. |
+| 0 | Aktives Null-Watt-Limit. Nicht durch Nennleistung ersetzen. |
+| Positiv | Empfangene Begrenzung in W unter Berücksichtigung der lokalen Grenzen. Bei aktivem Ersatzwert dessen Herkunft anzeigen. |
+
+Kommunikation OK ist nicht gleichbedeutend mit einem gültigen Limit. Umgekehrt bedeutet Kommunikation nicht OK nicht generell, dass ein gültiger Ersatzwert verworfen werden darf. Die Ausfalllogik muss den jeweiligen Zustand, die Gültigkeit, das Lebenszeichen und die Anlagenanforderungen gemeinsam berücksichtigen. Werte aus Einzel-Topics können kurzzeitig unterschiedlichen Publish-Durchläufen angehören; für eine zusammenhängende Auswertung den JSON-Status nutzen.
+
+Den bisherigen Statusbaustein mit der pauschalen Bedingung `I1 <= 0` vor einem aktiven Einsatz korrigieren. An der realen Anlage weder Testvorgaben noch eine neue Logik ohne vorangehende isolierte Prüfung aktivieren. Der Nachweis der tatsächlichen Umsetzung am Netzanschlusspunkt bleibt offen.
+
+Am 19.12.2026 wurde die Vorgängerversion 0.1.13-beta auf einem Raspberry Pi 5 mit LoxBerry 4.0.0.15 installiert und die MQTT-Ausgabe ohne Steuerbox geprüft. Alle elf Topics waren sichtbar. Beide Zustands-Topics lieferten bei nicht festgelegten Ersatzwerten `NOT_READY`. Im JSON-Status war das entsprechende Feld `betriebszustand` noch leer; diese Unstimmigkeit ist im Quellcode von 0.1.15-beta korrigiert. Es wurde keine reale Steuerbox getestet. Das anschließende lokale Upgrade auf 0.1.14-beta wurde ebenfalls geprüft: Versionsanzeige, erhaltene Einstellungen und MQTT-Lebenszeichen sind bestätigt. Eine spätere Verbindung und Erprobung von 0.1.14-beta mit dem Handwerkertool wurde vom Betreiber als erfolgreich gemeldet; ein vollständiges Testprotokoll und die reale Steuerbox fehlen. Die folgenden Ausfalltests am Zielsystem mit Gegenstelle sind daher weiterhin als Abnahmeaufgaben zu verstehen, nicht als bereits bestandene Praxistests.
+
+Am 22.12.2026 bestanden die automatisierten Tests einschließlich Race-Detector, go vet, Linux-ARM64-Build, Modulprüfung, SHA-256-Prüfung sowie Quellcode- und Binärscan (keine bekannten Schwachstellen gefunden). Das lokale Upgrade bestätigte Versionsanzeige, erhaltene Einstellungen, aktiven SHIP-Dienst, 15 MQTT-Topics (vier bestehende Abonnements), Zustands-Code 0, Limit -2 und JSON-Zustand NOT_READY ohne gekoppelte Gegenstelle. Eine reale Steuerbox und aktive Anlagenregelung wurden nicht getestet.
 
 ## Ausfalltests und Protokoll
 

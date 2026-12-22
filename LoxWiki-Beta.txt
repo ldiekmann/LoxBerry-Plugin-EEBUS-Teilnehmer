@@ -1,7 +1,7 @@
 ====== EEBUS-Teilnehmer ======
 
 ^ Version ^ Status ^ Plattform ^
-| 0.1.14 Beta | Erprobung | LoxBerry ab 4.0.0.15, Linux ARM64 (aarch64), systemd |
+| 0.1.15 Beta | Experimenteller Pre-release | LoxBerry ab 4.0.0.15, Linux ARM64 (aarch64), systemd |
 
 Der EEBUS-Teilnehmer koppelt eine SHIP/SPINE-Gegenstelle und stellt LPC- und LPP-Vorgaben per MQTT für ein externes Energiemanagementsystem bereit. Auf Loxone kann eine separate Steuerungslogik diese Informationen auswerten. Eine Protokollquittierung bestätigt die Annahme der Vorgabe am Plugin. Sie bestätigt keine Anlagenreaktion.
 
@@ -9,11 +9,19 @@ Der EEBUS-Teilnehmer koppelt eine SHIP/SPINE-Gegenstelle und stellt LPC- und LPP
 
 ===== Installieren =====
 
-  - Das ARM64-Installations-ZIP der Version 0.1.14 Beta aus der lokalen Testfassung (später aus dem Projekt-Release) beziehen und mit ''SHA256SUMS'' prüfen.
+  - Das ARM64-Installations-ZIP der Version 0.1.15 Beta aus dem Projekt-Release beziehen und mit ''SHA256SUMS'' prüfen.
   - Im LoxBerry unter **Plugin-Verwaltung** das Installations-ZIP hochladen. Bei einem Upgrade zuvor den Plugin-Konfigurationsordner und die bisherige Installationsdatei sichern.
   - Das Plugin öffnen, EEBUS-Schnittstelle und SHIP-Port wählen (Standard TCP 4712), beide Ersatzwerte festlegen (−1 blockiert den SHIP-Start), speichern und die verifizierte Geräte-SKI koppeln.
   - Für die Geräteerkennung ''_ship._tcp.local'' per mDNS (UDP 5353) verfügbar machen. Die Schnittstellenauswahl gilt für mDNS. SHIP lauscht systemweit. Begrenze IPv4- und IPv6-Zugriff über die Firewall auf das EEBUS-Netz.
   - MQTT-Broker konfigurieren, bevorzugt mit ''ssl://'' und einem vertrauten Serverzertifikat. Getrennte Konten und Topic-ACLs für Bridge und EMS einrichten.
+
+===== Neuerungen in 0.1.15 Beta =====
+
+  * Erläuterungen zu Leistungsgrenzen und Ersatzwerten im Adminpanel. Vorhandene Werte bleiben unverändert.
+  * Vier zusätzliche MQTT-Ausgänge: ''lpc_Betriebszustand_Code'', ''lpp_Betriebszustand_Code'' (0 NOT_READY, 1 INIT, 2 LIMITED, 3 UNLIMITED_CONTROLLED, 4 FAILSAFE, 5 UNLIMITED_AUTONOMOUS) sowie ''lpc_Kommunikation_OK'' und ''lpp_Kommunikation_OK''.
+  * JSON-Zustand vor Betriebsbereitschaft ebenfalls NOT_READY. Bestehende MQTT-Topics und Limitcodes unverändert.
+
+Am 22.12.2026 bestanden die automatisierten Tests einschließlich Race-Detector, go vet, Linux-ARM64-Build, Modulprüfung, SHA-256-Prüfung sowie Quellcode- und Binärscan (keine bekannten Schwachstellen gefunden). Das lokale Upgrade bestätigte Versionsanzeige, erhaltene Einstellungen, aktiven SHIP-Dienst, 15 MQTT-Topics (vier bestehende Abonnements), Zustands-Code 0, Limit -2 und JSON-Zustand NOT_READY ohne gekoppelte Gegenstelle. Eine reale Steuerbox und aktive Anlagenregelung wurden nicht getestet. Der Betreiber meldete eine erfolgreiche Erprobung der Vorgängerversion 0.1.14-beta mit dem Handwerkertool. Ein Test mit realer FNN-Steuerbox steht weiterhin aus.
 
 ===== MQTT und Ausfallverhalten =====
 

@@ -5,6 +5,7 @@ import "time"
 type operatingState string
 
 const (
+	stateNotReady            operatingState = "NOT_READY"
 	stateInit                operatingState = "INIT"
 	stateLimited             operatingState = "LIMITED"
 	stateUnlimitedControlled operatingState = "UNLIMITED_CONTROLLED"
